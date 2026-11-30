@@ -13,7 +13,9 @@ export class SallesService {
   afficherSalles() {
     return this.salleRepository.find();
   }
-
+  afficherSalle(id: number) {
+  return this.salleRepository.findOneBy({ id });
+}
   ajouterSalle(salle: Partial<Salle>) {
     const nouvelleSalle = this.salleRepository.create(salle);
     return this.salleRepository.save(nouvelleSalle);

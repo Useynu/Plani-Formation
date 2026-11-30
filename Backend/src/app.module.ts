@@ -8,6 +8,7 @@ import { AppService } from './app.service.js';
 import { FormateursModule } from './formateurs/formateurs.module.js';
 import { SallesModule } from './salles/salles.module.js';
 import { GroupesModule } from './groupes/groupes.module.js';
+import { CoursModule } from './cours/cours.module.js';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { GroupesModule } from './groupes/groupes.module.js';
     FormateursModule,
     SallesModule,
     GroupesModule,
+    CoursModule,
   ],
 
   controllers: [AppController],

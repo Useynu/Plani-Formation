@@ -1,0 +1,243 @@
+/* ================================
+   NAVIGATION DU PLANNING
+================================ */
+
+.navigation-semaine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 25px 0;
+  gap: 15px;
+  padding: 15px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.navigation-semaine button {
+  background: #0069B5;
+  color: white;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.navigation-semaine button:hover {
+  background: #004d85;
+  transform: translateY(-2px);
+}
+
+/* ================================
+   CALENDRIER HEBDOMADAIRE
+================================ */
+
+.calendrier-semaine {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* ================================
+   CASES DES JOURS
+================================ */
+
+.jour-calendrier {
+  min-width: 0;
+  min-height: 220px;
+  padding: 15px 10px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 12px;
+  border-top: 4px solid #0069B5;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+  transition: 0.3s;
+}
+
+.jour-calendrier:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.jour-calendrier h3 {
+  text-transform: capitalize;
+  color: #0069B5;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.jour-calendrier > p {
+  color: #64748b;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+/* JOUR ACTUEL */
+
+.jour-aujourdhui {
+  border-top: 4px solid #f28c28;
+  background: #fff7ed;
+}
+
+.jour-aujourdhui h3 {
+  color: #f28c28;
+}
+
+/* ================================
+   CARTES DES COURS
+================================ */
+
+.cours-calendrier {
+  background: #f1f5f9;
+  padding: 12px 10px;
+  margin-top: 12px;
+  border-radius: 9px;
+  border-left: 4px solid #0069B5;
+  text-align: left;
+  font-size: 13px;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.cours-calendrier:hover {
+  transform: translateX(3px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.cours-calendrier strong {
+  color: #0069B5;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.cours-calendrier p {
+  margin: 6px 0;
+  color: #475569;
+}
+
+.cours-calendrier span {
+  font-size: 11px;
+  font-weight: bold;
+  color: #171717;
+}
+
+/* COURS SELON LE STATUT */
+
+.cours-planifie {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.cours-annule {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+  opacity: 0.8;
+}
+
+.cours-attente {
+  border-left-color: #eab308;
+  background: #fefce8;
+}
+
+/* AUCUN COURS */
+
+.aucun-cours {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 15px;
+  font-style: italic;
+}
+
+/* ================================
+   FENÊTRE DES DÉTAILS DU COURS
+================================ */
+
+.details-cours {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 450px;
+  padding: 25px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  z-index: 1000;
+  border-top: 5px solid #f28c28;
+}
+
+.details-cours h3 {
+  color: #f28c28;
+  font-size: 22px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.details-cours p {
+  font-size: 15px;
+  color: #333;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.details-cours button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 20px;
+  background: #f28c28;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.details-cours button:hover {
+  background: #d97415;
+}
+
+/* ================================
+   RESPONSIVE : TABLETTES
+================================ */
+
+@media (max-width: 1100px) {
+  .calendrier-semaine {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .calendrier-semaine {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .navigation-semaine {
+    flex-wrap: wrap;
+  }
+}
+
+/* ================================
+   RESPONSIVE : TÉLÉPHONES
+================================ */
+
+@media (max-width: 450px) {
+  .calendrier-semaine {
+    grid-template-columns: 1fr;
+  }
+
+  .navigation-semaine {
+    flex-direction: column;
+  }
+
+  .navigation-semaine button {
+    width: 100%;
+  }
+}

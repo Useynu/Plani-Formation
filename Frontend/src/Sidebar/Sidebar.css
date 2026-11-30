@@ -1,0 +1,142 @@
+/* Bouton pour ouvrir et fermer le menu */
+.menu-toggle {
+  position: fixed;
+  top: 18px;
+  left: 20px;
+  z-index: 1200;
+  width: 45px;
+  height: 45px;
+  border: none;
+  border-radius: 10px;
+  background: #0069B5;
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  transition: 0.3s;
+}
+
+.menu-toggle:hover {
+  background: #FECC00;
+  color: #172554;
+}
+
+/* Fond sombre derrière le menu */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 999;
+}
+
+/* Menu latéral */
+.sidebar {
+  width: 260px;
+  height: 100vh;
+  background: #0069B5;
+  color: white;
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 18px;
+  box-sizing: border-box;
+  z-index: 1100;
+
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+}
+
+/* Ouverture du menu */
+.sidebar.sidebar-ouvert {
+  transform: translateX(0);
+}
+
+/* Logo */
+.sidebar-logo {
+  padding: 10px 12px 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  margin-top: 40px;
+}
+
+.sidebar-logo h2 {
+  color: white;
+  font-size: 23px;
+  margin: 0;
+}
+
+.sidebar-logo h2 span {
+  color: #FECC00;
+}
+
+.sidebar-logo p {
+  color: #dbeafe;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+/* Menu */
+.menu-titre {
+  color: #FECC00;
+  font-size: 11px;
+  font-weight: bold;
+  margin: 30px 12px 15px;
+}
+
+.sidebar-menu nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 12px;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+.menu-link:hover {
+  background: #FECC00;
+  color: #172554;
+  font-weight: bold;
+}
+
+.menu-link span {
+  font-size: 19px;
+}
+
+/* Pied du menu */
+.sidebar-footer {
+  margin-top: auto;
+  padding: 18px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.sidebar-footer p {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.sidebar-footer small {
+  color: #dbeafe;
+}
+
+/* Adaptation aux petits écrans */
+@media (max-width: 600px) {
+  .sidebar {
+    width: 280px;
+  }
+
+  .menu-toggle {
+    top: 12px;
+    left: 12px;
+  }
+}

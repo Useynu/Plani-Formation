@@ -1,0 +1,52 @@
+.site-header {
+  background: #0069B5;
+  color: white;
+  padding: 25px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  border-bottom: 5px solid #FECC00;
+}
+
+.header-titre h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+  color: white;
+}
+
+.header-titre p {
+  color: #ffffff;
+}
+
+.site-header nav ul {
+  display: flex;
+  gap: 25px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-header nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.site-header nav a:hover {
+  color: #FECC00;
+}
+
+@media (max-width: 650px) {
+  .site-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-header nav ul {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+}

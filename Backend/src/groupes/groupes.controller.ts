@@ -11,7 +11,11 @@ export class GroupesController {
   afficherGroupes() {
     return this.groupesService.afficherGroupes();
   }
-
+  // CONSULTER UN GROUPE PAR SON ID
+@Get(':id')
+afficherGroupe(@Param('id') id: string) {
+  return this.groupesService.afficherGroupe(Number(id));
+}
   // AJOUTER UN GROUPE (CREATE)
   @Post()
   ajouterGroupe(@Body() groupe: any) {

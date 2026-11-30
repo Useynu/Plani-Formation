@@ -1,184 +1,538 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+/* =================================
+   STYLE GENERAL
+================================= */
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+* {
+  box-sizing: border-box;
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
+html {
+  scroll-behavior: smooth;
 }
 
-#center {
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #171717;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* =================================
+   STRUCTURE DE L'APPLICATION
+================================= */
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.main-content {
+  margin-left: 0;
+  width: 100%;
+  min-height: 100vh;
+  padding: 80px 30px 30px;
+  box-sizing: border-box;
+  transition: 0.3s ease;
+}
+
+/* =================================
+   SECTIONS
+================================= */
+
+#accueil {
+  width: 100%;
+  min-height: 100vh;
+}
+
+#formateurs,
+#salles,
+#groupes,
+#cours,
+#planning {
+  padding: 35px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #dbe3ec;
+}
+
+/* =================================
+   CARTES DES SECTIONS
+================================= */
+
+section {
+  background: #ffffff;
+  padding: 25px;
+  margin: 25px 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+section h2 {
+  color: #0069B5;
+  margin-bottom: 20px;
+  font-size: 22px;
+}
+
+h2 {
+  color: #0069B5;
+  font-size: 25px;
+  margin-bottom: 25px;
+}
+
+h3 {
+  color: #172554;
+}
+
+section h3 {
+  color: #0069B5;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+section h3,
+section p {
+  margin-left: 5px;
+}
+
+section p {
+  color: #475569;
+  line-height: 1.6;
+}
+
+/* =================================
+   FORMULAIRES
+================================= */
+
+form {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  margin-bottom: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+input,
+select {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  background: white;
+  color: #171717;
+}
+
+input:focus,
+select:focus {
+  border-color: #0069B5;
+  box-shadow: 0 0 0 3px rgba(0, 105, 181, 0.12);
+}
+
+/* =================================
+   BOUTONS GENERAUX
+================================= */
+
+button {
+  background: #0069B5;
+  color: white;
+  border: 2px solid #0069B5;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #FECC00;
+  border-color: #FECC00;
+  color: #171717;
+}
+
+/* Boutons Modifier et Supprimer des listes */
+
+section button:first-of-type {
+  background-color: #0069B5;
+  color: white;
+}
+
+section button:last-of-type {
+  background-color: #dc2626;
+  color: white;
+}
+
+section button:first-of-type:hover {
+  background-color: #004d85;
+  color: white;
+}
+
+section button:last-of-type:hover {
+  background-color: #991b1b;
+  color: white;
+}
+
+/* Boutons d'enregistrement */
+
+button[type="submit"] {
+  background-color: #16a34a;
+  border-color: #16a34a;
+  color: white;
+}
+
+button[type="submit"]:hover {
+  background-color: #15803d;
+  border-color: #15803d;
+}
+
+/* =================================
+   LISTES
+================================= */
+
+#formateurs > div,
+#salles > div,
+#groupes > div,
+#cours > div {
+  border-radius: 10px;
+}
+
+section > div {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 15px 0;
+  transition: 0.3s;
+}
+
+section > div:hover {
+  border-color: #0069B5;
+  box-shadow: 0 3px 10px rgba(0, 105, 181, 0.08);
+}
+
+section button {
+  margin: 5px;
+}
+
+/* =================================
+   STATUTS DES COURS
+================================= */
+
+.statut-planifie {
+  color: #15803d;
+  background: #dcfce7;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.statut-annule {
+  color: #dc2626;
+  background: #fee2e2;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* =================================
+   CONTENEUR DES COURS
+================================= */
+
+.cours-container {
+  padding: 25px;
+  width: 100%;
+}
+
+.cours-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.cours-header h2 {
+  font-size: 26px;
+  color: #171717;
+  margin-bottom: 5px;
+}
+
+.cours-header p {
+  color: #64748b;
+}
+
+.cours-total {
+  background: #e0f2fe;
+  color: #0069b5;
+  padding: 10px 18px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+
+/* =================================
+   GRILLE DES COURS
+================================= */
+
+.cours-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 22px;
+}
+
+/* =================================
+   CARTES DES COURS
+================================= */
+
+.cours-card {
+  background: white;
+  border-radius: 14px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid #0069b5;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  transition: 0.3s;
+}
+
+.cours-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.10);
+}
+
+/* En-tête des cartes */
+
+.cours-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.cours-reference {
+  font-size: 11px;
+  font-weight: bold;
+  color: #64748b;
+  letter-spacing: 1px;
+}
+
+.cours-card-header h3 {
+  font-size: 19px;
+  color: #171717;
+  margin-top: 7px;
+}
+
+/* =================================
+   DATES DES COURS
+================================= */
+
+.cours-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  background: #f8fafc;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.cours-dates div {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  gap: 7px;
 }
 
-#next-steps {
+.cours-dates span,
+.cours-info small {
+  font-size: 10px;
+  font-weight: bold;
+  color: #64748b;
+}
+
+.cours-dates strong {
+  font-size: 12px;
+  color: #171717;
+}
+
+/* =================================
+   INFORMATIONS DES COURS
+================================= */
+
+.cours-informations {
   display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 22px;
 }
 
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
+.cours-info {
   display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
+  align-items: center;
+  gap: 13px;
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+.cours-icone {
+  background: #eff6ff;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+  font-size: 19px;
 }
 
-.ticks {
-  position: relative;
+.cours-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cours-info strong {
+  color: #171717;
+  font-size: 14px;
+}
+
+/* =================================
+   ACTIONS DES COURS
+================================= */
+
+.cours-actions {
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 18px;
+}
+
+.btn-modifier-cours,
+.btn-supprimer-cours {
+  flex: 1;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-modifier-cours {
+  background: #0069b5;
+  color: white;
+}
+
+.btn-modifier-cours:hover {
+  background: #00528f;
+}
+
+.btn-supprimer-cours {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.btn-supprimer-cours:hover {
+  background: #fecaca;
+}
+
+/* =================================
+   AUCUN COURS
+================================= */
+
+.cours-vide {
+  background: white;
+  padding: 45px;
+  text-align: center;
+  border-radius: 12px;
+  color: #64748b;
+}
+
+/* =================================
+   FILTRES DES COURS
+================================= */
+
+.cours-filtres {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.cours-filtres input,
+.cours-filtres select {
   width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background-color: white;
+  font-size: 14px;
+  outline: none;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+.cours-filtres input:focus,
+.cours-filtres select:focus {
+  border-color: #0069B5;
+  box-shadow: 0 0 0 3px rgba(0, 105, 181, 0.12);
+}
+
+/* =================================
+   RESPONSIVE : TABLETTES
+================================= */
+
+@media (max-width: 768px) {
+  #formateurs,
+  #salles,
+  #groupes,
+  #cours,
+  #planning {
+    padding: 20px;
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+    padding: 75px 15px 15px;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+
+  form {
+    flex-direction: column;
+  }
+
+  .cours-filtres {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =================================
+   RESPONSIVE : TELEPHONES
+================================= */
+
+@media (max-width: 600px) {
+  .cours-container {
+    padding: 12px;
+  }
+
+  .cours-header {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .cours-dates {
+    grid-template-columns: 1fr;
+  }
+
+  .cours-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cours-actions {
+    flex-direction: column;
   }
 }

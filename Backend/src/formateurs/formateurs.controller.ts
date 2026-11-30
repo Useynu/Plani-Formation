@@ -11,7 +11,11 @@ export class FormateursController {
   afficherFormateurs() {
     return this.formateursService.afficherFormateurs();
   }
-
+ // Récupérer un formateur par son ID
+@Get(':id')
+afficherFormateur(@Param('id') id: string) {
+  return this.formateursService.afficherFormateur(Number(id));
+}
   // Ajouter un nouveau formateur
   @Post()
   ajouterFormateur(@Body() formateur: any) {
@@ -34,4 +38,5 @@ modifierFormateur(
 supprimerFormateur(@Param('id') id: string) {
   return this.formateursService.supprimerFormateur(Number(id));
 }
+
 }

@@ -11,7 +11,11 @@ export class SallesController {
   afficherSalles() {
     return this.sallesService.afficherSalles();
   }
-
+  // CONSULTER UNE SALLE PAR SON ID
+@Get(':id')
+afficherSalle(@Param('id') id: string) {
+  return this.sallesService.afficherSalle(Number(id));
+}
   // AJOUTER UNE SALLE (CREATE)
   @Post()
   ajouterSalle(@Body() salle: any) {

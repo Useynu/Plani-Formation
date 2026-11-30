@@ -9,11 +9,13 @@ export class FormateursService {
     @InjectRepository(Formateur)
     private formateurRepository: Repository<Formateur>,
   ) {}
+afficherFormateurs() {
+  return this.formateurRepository.find();
+}
 
-  afficherFormateurs() {
-    return this.formateurRepository.find();
-  }
-
+afficherFormateur(id: number) {
+  return this.formateurRepository.findOneBy({ id });
+}
   ajouterFormateur(formateur: Partial<Formateur>) {
     const nouveauFormateur = this.formateurRepository.create(formateur);
     return this.formateurRepository.save(nouveauFormateur);

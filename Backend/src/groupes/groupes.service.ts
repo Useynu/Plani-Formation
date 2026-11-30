@@ -1,68 +1,56 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+import { Groupe } from './groupe.entity.js';
 
 @Injectable()
 export class GroupesService {
 
-  // =================================
-  // LISTE DES GROUPES
-  // =================================
+  constructor(
+    @InjectRepository(Groupe)
+    private groupeRepository: Repository<Groupe>,
+  ) {}
 
-  private groupes: any[] = [];
-
-  // =================================
-  // AFFICHER LES GROUPES (READ)
-  // =================================
-
+  // AFFICHER TOUS LES GROUPES
   afficherGroupes() {
-    return this.groupes;
-  }
- // =================================
-// AJOUTER UN GROUPE (CREATE)
-// =================================
-
-ajouterGroupe(groupe: any) {
-  const nouvelId = this.groupes.length + 1;
-
-  const nouveauGroupe = {
-    id: nouvelId,
-    ...groupe,
-  };
-
-  this.groupes.push(nouveauGroupe);
-
-  return nouveauGroupe;
-}
-// =================================
-// MODIFIER UN GROUPE (UPDATE)
-// =================================
-
-modifierGroupe(id: number, nouvellesDonnees: any) {
-  const groupe = this.groupes.find(
-    (g) => g.id === id
-  );
-
-  if (!groupe) {
-    return null;
+    return this.groupeRepository.find();
   }
 
-  Object.assign(groupe, nouvellesDonnees);
+  // AFFICHER UN GROUPE PAR SON ID
+  async afficherGroupe(id: number) {
+    const groupe = await this.groupeRepository.findOneBy({ id });
 
-  return groupe;
-}
-// =================================
-// SUPPRIMER UN GROUPE (DELETE)
-// =================================
+    if (!groupe) {
+      throw new NotFoundException(`Groupe ${id} introuvable.`);
+    }
 
-supprimerGroupe(id: number) {
-  const index = this.groupes.findIndex(
-    (g) => g.id === id
-  );
-
-  if (index === -1) {
-    return null;
+    return groupe;
   }
 
-  return this.groupes.splice(index, 1);
-}
+  // AJOUTER UN GROUPE
+  ajouterGroupe(groupe: Partial<Groupe>) {
+    const nouveauGroupe = this.groupeRepository.create(groupe);
+    return this.groupeRepository.save(nouveauGroupe);
+  }
 
+  // MODIFIER UN GROUPE
+  async modifierGroupe(id: number, nouvellesDonnees: Partial<Groupe>) {
+    await this.afficherGroupe(id);
+    await this.groupeRepository.update(id, nouvellesDonnees);
+
+    return this.afficherGroupe(id);
+  }
+
+  // SUPPRIMER UN GROUPE
+  async supprimerGroupe(id: number) {
+    await this.afficherGroupe(id);
+    await this.groupeRepository.delete(id);
+
+    return { message: 'Groupe supprimé avec succès.' };
+  }
 }
