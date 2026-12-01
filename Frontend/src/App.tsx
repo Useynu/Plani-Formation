@@ -13,8 +13,10 @@ import Sidebar from "./Sidebar/Sidebar";
 import "./App.css";
 import Planning from "./Planning/Planning";
 import Header from "./Header/Header";
+
 const API_URL = "http://localhost:3000";
 
+// TYPES
 type Formateur = {
   id: number;
   nom: string;
@@ -60,19 +62,21 @@ function App() {
   const [cours, setCours] = useState<Cours[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
+  // Ajouter une notification
   const ajouterNotification = (message: string) => {
-  const nouvelleNotification: Notification = {
-    id: Date.now(),
-    message: message,
-    date: new Date().toLocaleString("fr-FR"),
+    const nouvelleNotification: Notification = {
+      id: Date.now(),
+      message: message,
+      date: new Date().toLocaleString("fr-FR"),
+    };
+
+    setNotifications((anciennes) => [
+      nouvelleNotification,
+      ...anciennes,
+    ]);
   };
 
-  setNotifications((anciennes) => [
-    nouvelleNotification,
-    ...anciennes,
-  ]);
-};
-
+  // Charger toutes les données
   useEffect(() => {
     const chargerDonnees = async () => {
       try {
@@ -134,12 +138,14 @@ function App() {
         body: JSON.stringify(nouveauFormateur),
       });
 
+      const resultat = await response.json();
+
       if (!response.ok) {
-        alert("Erreur lors de l'enregistrement du formateur !");
+        alert(resultat.message || "Erreur lors de l'enregistrement du formateur !");
         return;
       }
 
-      const formateurEnregistre: Formateur = await response.json();
+      const formateurEnregistre: Formateur = resultat;
 
       setFormateurs((anciens) => [...anciens, formateurEnregistre]);
 
@@ -163,8 +169,13 @@ function App() {
         method: "DELETE",
       });
 
+      const resultat = await response.json();
+
       if (!response.ok) {
-        alert("Erreur lors de la suppression du formateur !");
+        alert(
+          resultat.message ||
+          "Impossible de supprimer ce formateur."
+        );
         return;
       }
 
@@ -172,7 +183,7 @@ function App() {
         anciens.filter((formateur) => formateur.id !== id)
       );
 
-      alert("Formateur supprimé avec succès !");
+      alert(resultat.message || "Formateur supprimé avec succès !");
     } catch (error) {
       console.error(error);
       alert("Impossible de contacter le serveur.");
@@ -202,7 +213,8 @@ function App() {
       });
 
       if (!response.ok) {
-        alert("Erreur lors de la modification du formateur !");
+        const erreur = await response.json();
+        alert(erreur.message || "Erreur lors de la modification du formateur !");
         return;
       }
 
@@ -234,12 +246,14 @@ function App() {
         body: JSON.stringify(nouvelleSalle),
       });
 
+      const resultat = await response.json();
+
       if (!response.ok) {
-        alert("Erreur lors de l'enregistrement de la salle !");
+        alert(resultat.message || "Erreur lors de l'enregistrement de la salle !");
         return;
       }
 
-      const salleEnregistree: Salle = await response.json();
+      const salleEnregistree: Salle = resultat;
 
       setSalles((anciennes) => [...anciennes, salleEnregistree]);
 
@@ -263,7 +277,10 @@ function App() {
       });
 
       if (!response.ok) {
-        throw new Error("Erreur lors de la modification de la salle.");
+        const erreur = await response.json();
+        throw new Error(
+          erreur.message || "Erreur lors de la modification de la salle."
+        );
       }
 
       const salleModifiee: Salle = await response.json();
@@ -275,7 +292,11 @@ function App() {
       alert("Salle modifiée avec succès !");
     } catch (error) {
       console.error(error);
-      alert("Impossible de modifier la salle.");
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Impossible de modifier la salle."
+      );
     }
   };
 
@@ -292,8 +313,13 @@ function App() {
         method: "DELETE",
       });
 
+      const resultat = await response.json();
+
       if (!response.ok) {
-        alert("Erreur lors de la suppression de la salle !");
+        alert(
+          resultat.message ||
+          "Impossible de supprimer cette salle."
+        );
         return;
       }
 
@@ -301,7 +327,7 @@ function App() {
         anciennes.filter((salle) => salle.id !== id)
       );
 
-      alert("Salle supprimée avec succès !");
+      alert(resultat.message || "Salle supprimée avec succès !");
     } catch (error) {
       console.error(error);
       alert("Impossible de contacter le serveur.");
@@ -321,12 +347,14 @@ function App() {
         body: JSON.stringify(nouveauGroupe),
       });
 
+      const resultat = await response.json();
+
       if (!response.ok) {
-        alert("Erreur lors de l'enregistrement du groupe !");
+        alert(resultat.message || "Erreur lors de l'enregistrement du groupe !");
         return;
       }
 
-      const groupeEnregistre: Groupe = await response.json();
+      const groupeEnregistre: Groupe = resultat;
 
       setGroupes((anciens) => [...anciens, groupeEnregistre]);
 
@@ -350,7 +378,10 @@ function App() {
       });
 
       if (!response.ok) {
-        throw new Error("Erreur lors de la modification du groupe.");
+        const erreur = await response.json();
+        throw new Error(
+          erreur.message || "Erreur lors de la modification du groupe."
+        );
       }
 
       const groupeModifie: Groupe = await response.json();
@@ -362,7 +393,11 @@ function App() {
       alert("Groupe modifié avec succès !");
     } catch (error) {
       console.error(error);
-      alert("Impossible de modifier le groupe.");
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Impossible de modifier le groupe."
+      );
     }
   };
 
@@ -379,8 +414,10 @@ function App() {
         method: "DELETE",
       });
 
+      const resultat = await response.json();
+
       if (!response.ok) {
-        alert("Erreur lors de la suppression du groupe !");
+        alert(resultat.message || "Impossible de supprimer ce groupe.");
         return;
       }
 
@@ -388,7 +425,7 @@ function App() {
         anciens.filter((groupe) => groupe.id !== id)
       );
 
-      alert("Groupe supprimé avec succès !");
+      alert(resultat.message || "Groupe supprimé avec succès !");
     } catch (error) {
       console.error(error);
       alert("Impossible de contacter le serveur.");
@@ -423,8 +460,8 @@ function App() {
       setCours((anciens) => [...anciens, coursEnregistre]);
 
       ajouterNotification(
-      `Nouveau cours ajouté : ${coursEnregistre.intitule}`
-     );
+        `Nouveau cours ajouté : ${coursEnregistre.intitule}`
+      );
 
       alert("Cours ajouté avec succès !");
     } catch (error) {
@@ -450,7 +487,10 @@ function App() {
       });
 
       if (!response.ok) {
-        throw new Error("Erreur lors de la modification du cours.");
+        const erreur = await response.json();
+        throw new Error(
+          erreur.message || "Erreur lors de la modification du cours."
+        );
       }
 
       const resultat: Cours = await response.json();
@@ -462,7 +502,11 @@ function App() {
       alert("Cours modifié avec succès !");
     } catch (error) {
       console.error(error);
-      alert("Impossible de modifier le cours.");
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Impossible de modifier le cours."
+      );
     }
   };
 
@@ -480,10 +524,14 @@ function App() {
       });
 
       if (!response.ok) {
-        throw new Error("Erreur lors de la suppression du cours.");
+        const erreur = await response.json();
+        alert(erreur.message || "Erreur lors de la suppression du cours.");
+        return;
       }
 
-      setCours((anciens) => anciens.filter((c) => c.id !== id));
+      setCours((anciens) =>
+        anciens.filter((c) => c.id !== id)
+      );
 
       alert("Cours supprimé avec succès !");
     } catch (error) {
@@ -492,12 +540,14 @@ function App() {
     }
   };
 
+  // AFFICHAGE
   return (
     <div className="app-layout">
       <Sidebar />
-       
+
       <main className="main-content">
         <Header notifications={notifications} />
+
         <section id="accueil">
           <Dashboard
             nombreFormateurs={formateurs.length}
@@ -550,21 +600,22 @@ function App() {
             onAjouter={ajouterCours}
           />
 
-         <CoursListe
-             cours={cours}
-             formateurs={formateurs}
-             salles={salles}
-             groupes={groupes}
-             onModifier={modifierCours}
-             onSupprimer={supprimerCours}
-             />
-             <section id="planning">
-             <Planning
+          <CoursListe
+            cours={cours}
+            formateurs={formateurs}
+            salles={salles}
+            groupes={groupes}
+            onModifier={modifierCours}
+            onSupprimer={supprimerCours}
+          />
+
+          <section id="planning">
+            <Planning
               cours={cours}
-             formateurs={formateurs}
+              formateurs={formateurs}
               salles={salles}
               groupes={groupes}
-              />
+            />
           </section>
         </section>
       </main>

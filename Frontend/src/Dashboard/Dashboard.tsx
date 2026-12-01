@@ -15,29 +15,67 @@ function Dashboard({
 }: DashboardProps) {
   return (
     <div className="dashboard">
-      <h2>Tableau de bord</h2>
-      <p>Bienvenue sur Plani-Formation !</p>
+      <div className="dashboard-entete">
+        <div>
+          <span className="dashboard-surtitre">APERÇU GÉNÉRAL</span>
+          <h2>Tableau de bord</h2>
+          <p>Bienvenue sur Plani-Formation !</p>
+        </div>
+
+        <div className="dashboard-badge">
+          <span>📊</span>
+          Gestion des formations
+        </div>
+      </div>
 
       <div className="statistiques">
 
-        <div className="carte">
-          <h3>Formateurs</h3>
-          <p>{nombreFormateurs}</p>
+        <div className="carte carte-formateurs">
+          <div className="carte-entete">
+            <div className="carte-icone">👨‍🏫</div>
+            <span className="carte-label">Formateurs</span>
+          </div>
+
+          <p className="carte-nombre">{nombreFormateurs}</p>
+          <span className="carte-description">
+            Formateurs enregistrés
+          </span>
         </div>
 
-        <div className="carte">
-          <h3>Salles</h3>
-          <p>{nombreSalles}</p>
+        <div className="carte carte-salles">
+          <div className="carte-entete">
+            <div className="carte-icone">🏫</div>
+            <span className="carte-label">Salles</span>
+          </div>
+
+          <p className="carte-nombre">{nombreSalles}</p>
+          <span className="carte-description">
+            Salles disponibles
+          </span>
         </div>
 
-        <div className="carte">
-          <h3>Groupes</h3>
-          <p>{nombreGroupes}</p>
+        <div className="carte carte-groupes">
+          <div className="carte-entete">
+            <div className="carte-icone">👥</div>
+            <span className="carte-label">Groupes</span>
+          </div>
+
+          <p className="carte-nombre">{nombreGroupes}</p>
+          <span className="carte-description">
+            Groupes enregistrés
+          </span>
         </div>
 
-        <div className="carte">
-          <h3>Cours</h3>
-          <p>{nombreCours}</p>
+        <div className="carte carte-cours">
+          <div className="carte-entete">
+            <div className="carte-icone">📚</div>
+            <span className="carte-label">Cours</span>
+          </div>
+
+          <p className="carte-nombre">{nombreCours}</p>
+          <span className="carte-description">
+            Cours programmés
+          </span>
         </div>
 
       </div>

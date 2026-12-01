@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable,NotFoundException,ConflictException,} from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -49,8 +46,23 @@ export class GroupesService {
   // SUPPRIMER UN GROUPE
   async supprimerGroupe(id: number) {
     await this.afficherGroupe(id);
-    await this.groupeRepository.delete(id);
 
-    return { message: 'Groupe supprimé avec succès.' };
+    try {
+      await this.groupeRepository.delete(id);
+
+      return {
+        message: 'Groupe supprimé avec succès.',
+      };
+
+    } catch (error: any) {
+
+      if (error?.driverError?.code === '23503') {
+        throw new ConflictException(
+          'Impossible de supprimer ce groupe : il est associé à un ou plusieurs cours.',
+        );
+      }
+
+      throw error;
+    }
   }
 }

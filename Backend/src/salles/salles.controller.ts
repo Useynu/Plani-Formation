@@ -3,38 +3,39 @@ import { SallesService } from './salles.service.js';
 
 @Controller('salles')
 export class SallesController {
-
   constructor(private readonly sallesService: SallesService) {}
 
-  // AFFICHER LES SALLES (READ)
+  // Afficher toutes les salles
   @Get()
   afficherSalles() {
     return this.sallesService.afficherSalles();
   }
-  // CONSULTER UNE SALLE PAR SON ID
-@Get(':id')
-afficherSalle(@Param('id') id: string) {
-  return this.sallesService.afficherSalle(Number(id));
-}
-  // AJOUTER UNE SALLE (CREATE)
+
+  // Consulter une salle par son ID
+  @Get(':id')
+  afficherSalle(@Param('id') id: string) {
+    return this.sallesService.afficherSalle(Number(id));
+  }
+
+  // Ajouter une salle
   @Post()
   ajouterSalle(@Body() salle: any) {
     return this.sallesService.ajouterSalle(salle);
   }
 
-  // MODIFIER UNE SALLE (UPDATE)
+  // Modifier une salle
   @Patch(':id')
   modifierSalle(
     @Param('id') id: string,
-    @Body() nouvellesDonnees: any
+    @Body() nouvellesDonnees: any,
   ) {
     return this.sallesService.modifierSalle(
       Number(id),
-      nouvellesDonnees
+      nouvellesDonnees,
     );
   }
 
-  // SUPPRIMER UNE SALLE (DELETE)
+  // Supprimer une salle
   @Delete(':id')
   supprimerSalle(@Param('id') id: string) {
     return this.sallesService.supprimerSalle(Number(id));

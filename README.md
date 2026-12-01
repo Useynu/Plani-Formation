@@ -1,52 +1,63 @@
-\# Plani-Formation
+# Plani-Formation
 
+**Application web de gestion et de planification des formations.**
 
+## 1. Présentation
 
-\## Présentation
+Plani-Formation est une application web qui facilite la gestion des formateurs, des salles, des groupes et des cours dans un centre de formation.
 
-Plani-Formation est une application web destinée à faciliter la gestion des plannings de formation.
+## 2. Technologies utilisées
 
+- **Backend :** NestJS, TypeScript, TypeORM.
+- **Frontend :** React, TypeScript, Vite.
+- **Base de données :** PostgreSQL.
+- **Outils :** VS Code, Postman, Git et GitHub.
 
+## 3. Fonctionnalités principales
 
-\## Objectif
+- Gestion des formateurs, salles et groupes.
+- Gestion des cours.
+- Planning hebdomadaire.
+- Détection des conflits horaires.
+- Vérification de la capacité des salles.
+- Tableau de bord et notifications.
 
-Permettre de planifier les cours en associant :
+## 4. Installation
 
-\- Un formateur
+Récupérer le projet :
 
-\- Une salle
+git clone https://github.com/Useynu/Plani-Formation.git
 
-\- Un groupe
+### Backend
+bash
+cd Backend
+npm install
+npm run start:dev
 
-\- Une date et une heure
+### Frontend
 
+Dans un deuxième terminal :
 
+bash
+cd Frontend
+npm install
+npm run dev
 
-\## Technologies utilisées
+## 5. Configuration
 
-\- Backend : NestJS
+Configurer PostgreSQL dans le fichier `.env` du Backend :
 
-\- Frontend : React
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=********
+DB_DATABASE=plani_formation
 
-\- Langage : TypeScript
+## 6. Accès à l'application
 
-\- Base de données : PostgreSQL
+- Frontend : http://localhost:5173
+- Backend : http://localhost:3000
 
-\- Gestion de versions : Git et GitHub
+## 7. Dépôt GitHub
 
-
-
-\## Fonctionnalités prévues
-
-\- Gestion des formateurs
-
-\- Gestion des salles
-
-\- Gestion des groupes
-
-\- Gestion des cours
-
-\- Détection des conflits de planning
-
-\- Affichage du calendrier des formations
-
+https://github.com/Useynu/Plani-Formation
