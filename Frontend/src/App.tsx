@@ -137,7 +137,7 @@ function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(nouveauFormateur),
       });
-
+     
       const resultat = await response.json();
 
       if (!response.ok) {
