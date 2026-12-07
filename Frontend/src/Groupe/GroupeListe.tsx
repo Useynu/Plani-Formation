@@ -75,11 +75,17 @@ function GroupeListe({ groupes, onSupprimer, onModifier }: GroupeListeProps) {
                 placeholder="Effectif"
               />
 
-              <button onClick={() => enregistrerModification(groupe.id)}>
+              <button
+                className="btn-enregistrer"
+                onClick={() => enregistrerModification(groupe.id)}
+              >
                 Enregistrer
               </button>
 
-              <button onClick={() => setGroupeEnCours(null)}>
+              <button
+                className="btn-annuler"
+                onClick={() => setGroupeEnCours(null)}
+              >
                 Annuler
               </button>
             </>
@@ -89,11 +95,17 @@ function GroupeListe({ groupes, onSupprimer, onModifier }: GroupeListeProps) {
               <p>Niveau : {groupe.niveau}</p>
               <p>Effectif : {groupe.effectif}</p>
 
-              <button onClick={() => commencerModification(groupe)}>
+              <button
+                className="btn-modifier"
+                onClick={() => commencerModification(groupe)}
+              >
                 Modifier
               </button>
 
-              <button onClick={() => onSupprimer(groupe.id)}>
+              <button
+                className="btn-supprimer"
+                onClick={() => onSupprimer(groupe.id)}
+              >
                 Supprimer
               </button>
             </>

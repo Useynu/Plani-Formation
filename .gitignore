@@ -6,8 +6,8 @@ dist/
 build/
 
 # Variables d'environnement
-.env
-.env.local
+.env*
+!.env.example
 
 # Expo
 .expo/

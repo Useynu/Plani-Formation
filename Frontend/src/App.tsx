@@ -1,4 +1,11 @@
 import { useEffect, useState } from "react";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useNavigate,
+} from "react-router-dom";
 
 import FormateurForm from "./components/Formateurfrom";
 import Message from "./components/Message";
@@ -13,10 +20,15 @@ import Sidebar from "./Sidebar/Sidebar";
 import "./App.css";
 import Planning from "./Planning/Planning";
 import Header from "./Header/Header";
+import Login from "./auth/Login";
+import Register from "./auth/Register";
+import ResetPassword from "./auth/ResetPassword";
+import Parametres from "./Parametres/Parametres";
 
 const API_URL = "http://localhost:3000";
 
 // TYPES
+
 type Formateur = {
   id: number;
   nom: string;
@@ -53,21 +65,89 @@ type Notification = {
   id: number;
   message: string;
   date: string;
+   lue: boolean;
+};
+
+type UtilisateurConnecte = {
+  userId: number;
+  nom: string;
+  prenom: string;
+  email: string;
 };
 
 function App() {
+  const navigate = useNavigate();
+
   const [formateurs, setFormateurs] = useState<Formateur[]>([]);
   const [salles, setSalles] = useState<Salle[]>([]);
   const [groupes, setGroupes] = useState<Groupe[]>([]);
   const [cours, setCours] = useState<Cours[]>([]);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>(() => {
+  const notificationsEnregistrees = localStorage.getItem("notifications");
 
-  // Ajouter une notification
+  if (!notificationsEnregistrees) return [];
+
+  try {
+    const donnees = JSON.parse(notificationsEnregistrees);
+
+    return Array.isArray(donnees)
+      ? donnees.map((n) => ({ ...n, lue: n.lue ?? false }))
+      : [];
+  } catch {
+    return [];
+  }
+});
+
+  const [utilisateur, setUtilisateur] =
+    useState<UtilisateurConnecte | null>(null);
+
+  const [estConnecte, setEstConnecte] = useState(
+    Boolean(localStorage.getItem("access_token"))
+  );
+
+  // RÉCUPÉRER LE TOKEN JWT
+
+  const getAuthHeaders = () => ({
+    Authorization: `Bearer ${localStorage.getItem("access_token") ?? ""}`,
+  });
+
+  // RÉCUPÉRER LE PROFIL DE L'UTILISATEUR CONNECTÉ
+
+  useEffect(() => {
+    if (!estConnecte) {
+      setUtilisateur(null);
+      return;
+    }
+
+    const chargerProfil = async () => {
+      try {
+        const response = await fetch(`${API_URL}/auth/profile`, {
+          headers: getAuthHeaders(),
+        });
+
+        if (!response.ok) {
+          throw new Error("Impossible de récupérer le profil.");
+        }
+
+        const donnees: UtilisateurConnecte = await response.json();
+
+        setUtilisateur(donnees);
+      } catch (error) {
+        console.error("Erreur lors du chargement du profil :", error);
+      }
+    };
+
+    chargerProfil();
+  }, [estConnecte]);
+
+  // AJOUTER UNE NOTIFICATION
+
   const ajouterNotification = (message: string) => {
     const nouvelleNotification: Notification = {
       id: Date.now(),
-      message: message,
+      message,
       date: new Date().toLocaleString("fr-FR"),
+      lue:false
     };
 
     setNotifications((anciennes) => [
@@ -76,8 +156,11 @@ function App() {
     ]);
   };
 
-  // Charger toutes les données
+  // CHARGER TOUTES LES DONNÉES
+
   useEffect(() => {
+    if (!estConnecte) return;
+
     const chargerDonnees = async () => {
       try {
         const [
@@ -86,10 +169,21 @@ function App() {
           groupesResponse,
           coursResponse,
         ] = await Promise.all([
-          fetch(`${API_URL}/formateurs`),
-          fetch(`${API_URL}/salles`),
-          fetch(`${API_URL}/groupes`),
-          fetch(`${API_URL}/cours`),
+          fetch(`${API_URL}/formateurs`, {
+            headers: getAuthHeaders(),
+          }),
+
+          fetch(`${API_URL}/salles`, {
+            headers: getAuthHeaders(),
+          }),
+
+          fetch(`${API_URL}/groupes`, {
+            headers: getAuthHeaders(),
+          }),
+
+          fetch(`${API_URL}/cours`, {
+            headers: getAuthHeaders(),
+          }),
         ]);
 
         if (
@@ -123,9 +217,10 @@ function App() {
     };
 
     chargerDonnees();
-  }, []);
+  }, [estConnecte]);
 
-  // Ajouter un formateur
+  // AJOUTER UN FORMATEUR
+
   const ajouterFormateur = async (nouveauFormateur: {
     nom: string;
     prenom: string;
@@ -134,10 +229,13 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/formateurs`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify(nouveauFormateur),
       });
-     
+
       const resultat = await response.json();
 
       if (!response.ok) {
@@ -156,7 +254,8 @@ function App() {
     }
   };
 
-  // Supprimer un formateur
+  // SUPPRIMER UN FORMATEUR
+
   const supprimerFormateur = async (id: number) => {
     const confirmation = confirm(
       "Voulez-vous vraiment supprimer ce formateur ?"
@@ -167,15 +266,13 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/formateurs/${id}`, {
         method: "DELETE",
+        headers: getAuthHeaders(),
       });
 
       const resultat = await response.json();
 
       if (!response.ok) {
-        alert(
-          resultat.message ||
-          "Impossible de supprimer ce formateur."
-        );
+        alert(resultat.message || "Impossible de supprimer ce formateur.");
         return;
       }
 
@@ -190,7 +287,8 @@ function App() {
     }
   };
 
-  // Modifier un formateur
+  // MODIFIER UN FORMATEUR
+
   const modifierFormateur = async (formateur: Formateur) => {
     const nouveauNom = prompt("Nouveau nom :", formateur.nom);
     if (nouveauNom === null) return;
@@ -204,7 +302,10 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/formateurs/${formateur.id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify({
           nom: nouveauNom,
           prenom: nouveauPrenom,
@@ -233,7 +334,8 @@ function App() {
     }
   };
 
-  // Ajouter une salle
+  // AJOUTER UNE SALLE
+
   const ajouterSalle = async (nouvelleSalle: {
     nom: string;
     capacite: number;
@@ -242,7 +344,10 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/salles`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify(nouvelleSalle),
       });
 
@@ -264,7 +369,8 @@ function App() {
     }
   };
 
-  // Modifier une salle
+  // MODIFIER UNE SALLE
+
   const modifierSalle = async (
     id: number,
     salle: { nom: string; capacite: number; equipement: string }
@@ -272,7 +378,10 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/salles/${id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify(salle),
       });
 
@@ -300,7 +409,8 @@ function App() {
     }
   };
 
-  // Supprimer une salle
+  // SUPPRIMER UNE SALLE
+
   const supprimerSalle = async (id: number) => {
     const confirmation = confirm(
       "Voulez-vous vraiment supprimer cette salle ?"
@@ -311,15 +421,13 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/salles/${id}`, {
         method: "DELETE",
+        headers: getAuthHeaders(),
       });
 
       const resultat = await response.json();
 
       if (!response.ok) {
-        alert(
-          resultat.message ||
-          "Impossible de supprimer cette salle."
-        );
+        alert(resultat.message || "Impossible de supprimer cette salle.");
         return;
       }
 
@@ -334,7 +442,8 @@ function App() {
     }
   };
 
-  // Ajouter un groupe
+  // AJOUTER UN GROUPE
+
   const ajouterGroupe = async (nouveauGroupe: {
     nom: string;
     niveau: string;
@@ -343,7 +452,10 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/groupes`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify(nouveauGroupe),
       });
 
@@ -365,7 +477,8 @@ function App() {
     }
   };
 
-  // Modifier un groupe
+  // MODIFIER UN GROUPE
+
   const modifierGroupe = async (
     id: number,
     groupe: { nom: string; niveau: string; effectif: number }
@@ -373,7 +486,10 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/groupes/${id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify(groupe),
       });
 
@@ -401,7 +517,8 @@ function App() {
     }
   };
 
-  // Supprimer un groupe
+  // SUPPRIMER UN GROUPE
+
   const supprimerGroupe = async (id: number) => {
     const confirmation = confirm(
       "Voulez-vous vraiment supprimer ce groupe ?"
@@ -412,6 +529,7 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/groupes/${id}`, {
         method: "DELETE",
+        headers: getAuthHeaders(),
       });
 
       const resultat = await response.json();
@@ -432,7 +550,8 @@ function App() {
     }
   };
 
-  // Ajouter un cours
+  // AJOUTER UN COURS
+
   const ajouterCours = async (nouveauCours: {
     intitule: string;
     date_debut: string;
@@ -443,14 +562,23 @@ function App() {
     statut: string;
   }) => {
     try {
+      console.log("Dates envoyées :", {
+        debut: nouveauCours.date_debut,
+        fin: nouveauCours.date_fin,
+      });
+
       const response = await fetch(`${API_URL}/cours`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify(nouveauCours),
       });
 
       if (!response.ok) {
         const erreur = await response.json();
+        console.log("Erreur reçue du serveur :", erreur);
         alert(erreur.message || "Erreur lors de l'ajout du cours !");
         return;
       }
@@ -470,7 +598,8 @@ function App() {
     }
   };
 
-  // Modifier un cours
+  // MODIFIER UN COURS
+
   const modifierCours = async (
     id: number,
     coursModifie: {
@@ -482,7 +611,10 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/cours/${id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify(coursModifie),
       });
 
@@ -510,7 +642,8 @@ function App() {
     }
   };
 
-  // Supprimer un cours
+  // SUPPRIMER UN COURS
+
   const supprimerCours = async (id: number) => {
     const confirmation = confirm(
       "Voulez-vous vraiment supprimer ce cours ?"
@@ -521,6 +654,7 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/cours/${id}`, {
         method: "DELETE",
+        headers: getAuthHeaders(),
       });
 
       if (!response.ok) {
@@ -540,86 +674,299 @@ function App() {
     }
   };
 
-  // AFFICHAGE
+  // DÉCONNEXION
+
+  const deconnecter = () => {
+    localStorage.removeItem("access_token");
+
+    setEstConnecte(false);
+    setUtilisateur(null);
+
+    setFormateurs([]);
+    setSalles([]);
+    setGroupes([]);
+    setCours([]);
+
+    navigate("/login");
+  };
+
+  // AFFICHAGE AVEC REACT ROUTER
+
   return (
-    <div className="app-layout">
-      <Sidebar />
+    <Routes>
+      {/* PAGE D'ACCUEIL */}
 
-      <main className="main-content">
-        <Header notifications={notifications} />
-
-        <section id="accueil">
-          <Dashboard
-            nombreFormateurs={formateurs.length}
-            nombreSalles={salles.length}
-            nombreGroupes={groupes.length}
-            nombreCours={cours.length}
+      <Route
+        path="/"
+        element={
+          <Navigate
+            to={estConnecte ? "/dashboard" : "/login"}
+            replace
           />
-        </section>
+        }
+      />
 
-        <section id="formateurs">
-          <FormateurForm onAjouter={ajouterFormateur} />
+      {/* PAGE DE CONNEXION */}
 
-          {formateurs.map((formateur) => (
-            <Message
-              key={formateur.id}
-              nom={formateur.nom}
-              prenom={formateur.prenom}
-              email={formateur.email}
-              onSupprimer={() => supprimerFormateur(formateur.id)}
-              onModifier={() => modifierFormateur(formateur)}
+      <Route
+        path="/login"
+        element={
+          estConnecte ? (
+            <Navigate to="/dashboard" replace />
+          ) : (
+            <Login
+              onConnexionReussie={() => {
+                setEstConnecte(true);
+                navigate("/dashboard");
+              }}
+              onAllerInscription={() => navigate("/register")}
             />
-          ))}
-        </section>
+          )
+        }
+      />
 
-        <section id="salles">
-          <SalleForm onAjouter={ajouterSalle} />
+      {/* PAGE D'INSCRIPTION */}
 
-          <SalleList
-            salles={salles}
-            onModifier={modifierSalle}
-            onSupprimer={supprimerSalle}
-          />
-        </section>
+      <Route
+        path="/register"
+        element={
+          estConnecte ? (
+            <Navigate to="/dashboard" replace />
+          ) : (
+            <Register
+              onAllerConnexion={() => navigate("/login")}
+            />
+          )
+        }
+      />
 
-        <section id="groupes">
-          <GroupeForm onAjouter={ajouterGroupe} />
+      {/* RÉINITIALISATION DU MOT DE PASSE */}
 
-          <GroupeList
-            groupes={groupes}
-            onModifier={modifierGroupe}
-            onSupprimer={supprimerGroupe}
-          />
-        </section>
+      <Route
+        path="/reset-password"
+        element={<ResetPassword />}
+      />
 
-        <section id="cours">
-          <CoursForm
-            formateurs={formateurs}
-            salles={salles}
-            groupes={groupes}
-            onAjouter={ajouterCours}
-          />
+      {/* PAGES PROTÉGÉES */}
 
-          <CoursListe
-            cours={cours}
-            formateurs={formateurs}
-            salles={salles}
-            groupes={groupes}
-            onModifier={modifierCours}
-            onSupprimer={supprimerCours}
-          />
+      <Route
+        element={
+          estConnecte ? (
+            <div className="app-layout">
+              <Sidebar onDeconnexion={deconnecter} />
 
-          <section id="planning">
+              <main className="main-content">
+                <Header
+                  notifications={notifications}
+                  utilisateur={utilisateur}
+                  onDeconnexion={deconnecter}
+                  onMonProfil={() => navigate("/profil")}
+                  onParametres={() => navigate("/parametres")}
+                />
+
+                <Outlet />
+              </main>
+            </div>
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      >
+        {/* TABLEAU DE BORD */}
+
+        <Route
+          path="/dashboard"
+          element={
+            <Dashboard
+              nombreFormateurs={formateurs.length}
+              nombreSalles={salles.length}
+              nombreGroupes={groupes.length}
+              nombreCours={cours.length}
+            />
+          }
+        />
+
+        {/* FORMATEURS */}
+
+        <Route
+          path="/formateurs"
+          element={
+            <>
+              <FormateurForm onAjouter={ajouterFormateur} />
+
+              {formateurs.map((formateur) => (
+                <Message
+                  key={formateur.id}
+                  nom={formateur.nom}
+                  prenom={formateur.prenom}
+                  email={formateur.email}
+                  onSupprimer={() => supprimerFormateur(formateur.id)}
+                  onModifier={() => modifierFormateur(formateur)}
+                />
+              ))}
+            </>
+          }
+        />
+
+        {/* SALLES */}
+
+        <Route
+          path="/salles"
+          element={
+            <>
+              <SalleForm onAjouter={ajouterSalle} />
+
+              <SalleList
+                salles={salles}
+                onModifier={modifierSalle}
+                onSupprimer={supprimerSalle}
+              />
+            </>
+          }
+        />
+
+        {/* GROUPES */}
+
+        <Route
+          path="/groupes"
+          element={
+            <>
+              <GroupeForm onAjouter={ajouterGroupe} />
+
+              <GroupeList
+                groupes={groupes}
+                onModifier={modifierGroupe}
+                onSupprimer={supprimerGroupe}
+              />
+            </>
+          }
+        />
+
+        {/* COURS */}
+
+        <Route
+          path="/cours"
+          element={
+            <>
+              <CoursForm
+                formateurs={formateurs}
+                salles={salles}
+                groupes={groupes}
+                onAjouter={ajouterCours}
+              />
+
+              <CoursListe
+                cours={cours}
+                formateurs={formateurs}
+                salles={salles}
+                groupes={groupes}
+                onModifier={modifierCours}
+                onSupprimer={supprimerCours}
+              />
+            </>
+          }
+        />
+
+        {/* PLANNING */}
+
+        <Route
+          path="/planning"
+          element={
             <Planning
               cours={cours}
               formateurs={formateurs}
               salles={salles}
               groupes={groupes}
             />
-          </section>
-        </section>
-      </main>
+          }
+        />
+
+        {/* PROFIL */}
+
+        <Route
+  path="/profil"
+  element={
+    <div className="profil-page">
+      <div className="profil-page-entete">
+        <span>ESPACE PERSONNEL</span>
+        <h1>Mon profil</h1>
+        <p>Consultez les informations de votre compte.</p>
+      </div>
+
+      <div className="profil-carte">
+        <div className="profil-carte-haut">
+          <div className="profil-grand-avatar">
+            {utilisateur
+              ? `${utilisateur.prenom.charAt(0)}${utilisateur.nom.charAt(0)}`.toUpperCase()
+              : "U"}
+          </div>
+
+          <div className="profil-identite">
+            <h2>
+              {utilisateur
+                ? `${utilisateur.prenom} ${utilisateur.nom}`
+                : "Chargement..."}
+            </h2>
+            <span>Gestionnaire</span>
+          </div>
+        </div>
+
+        <div className="profil-separateur"></div>
+
+        <h3>Informations personnelles</h3>
+
+        <div className="profil-informations-grille">
+          <div className="profil-information">
+            <span>Nom</span>
+            <strong>{utilisateur?.nom || "Non renseigné"}</strong>
+          </div>
+
+          <div className="profil-information">
+            <span>Prénom</span>
+            <strong>{utilisateur?.prenom || "Non renseigné"}</strong>
+          </div>
+
+          <div className="profil-information profil-information-large">
+            <span>Adresse e-mail</span>
+            <strong>{utilisateur?.email || "Non renseignée"}</strong>
+          </div>
+        </div>
+      </div>
     </div>
+  }
+/>
+        {/* PARAMÈTRES */}
+        <Route
+  path="/parametres"
+  element={
+    <Parametres
+      utilisateur={utilisateur}
+       onUtilisateurModifie={(infos: {
+        nom: string;
+        prenom: string;
+         email: string;
+     }) => {
+  setUtilisateur((ancien) =>
+    ancien ? { ...ancien, ...infos } : ancien
+  );
+}}
+    />
+  }
+/>
+      </Route>
+
+      {/* ADRESSE INCONNUE */}
+
+      <Route
+        path="*"
+        element={
+          <Navigate
+            to={estConnecte ? "/dashboard" : "/login"}
+            replace
+          />
+        }
+      />
+    </Routes>
   );
 }
 

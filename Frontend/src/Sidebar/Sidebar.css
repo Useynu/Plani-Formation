@@ -1,88 +1,155 @@
-/* Bouton pour ouvrir et fermer le menu */
-.menu-toggle {
-  position: fixed;
-  top: 18px;
-  left: 20px;
-  z-index: 1200;
-  width: 45px;
-  height: 45px;
-  border: none;
-  border-radius: 10px;
-  background: #0069B5;
-  color: white;
-  font-size: 25px;
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
-  transition: 0.3s;
-}
+/* ================================
+   SIDEBAR PRINCIPAL
+================================ */
 
-.menu-toggle:hover {
-  background: #FECC00;
-  color: #172554;
-}
-
-/* Fond sombre derrière le menu */
-.sidebar-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  z-index: 999;
-}
-
-/* Menu latéral */
 .sidebar {
-  width: 260px;
+  width: 270px;
   height: 100vh;
-  background: #0069B5;
-  color: white;
   position: fixed;
   top: 0;
   left: 0;
+  z-index: 1100;
   display: flex;
   flex-direction: column;
   padding: 25px 18px;
   box-sizing: border-box;
-  z-index: 1100;
-
+  background: linear-gradient(180deg, #075b9c, #003b70);
+  color: white;
   transform: translateX(-100%);
-  transition: transform 0.3s ease;
+  transition: transform 0.35s ease;
   overflow-y: auto;
 }
 
-/* Ouverture du menu */
 .sidebar.sidebar-ouvert {
   transform: translateX(0);
 }
 
-/* Logo */
+/* ================================
+   BOUTON HAMBURGER
+================================ */
+
+.menu-toggle {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 1200;
+
+  width: 46px;
+  height: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 13px;
+
+  background: #0069b5;
+  color: white;
+
+  cursor: pointer;
+
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.35s ease;
+}
+
+.menu-toggle svg {
+  width: 25px;
+  height: 25px;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  display: block;
+}
+
+.menu-toggle:hover {
+  background: #fecc00;
+  color: #003b70;
+  transform: scale(1.06);
+}
+
+.menu-toggle-ouvert {
+  left: 282px;
+  background: #fecc00;
+  color: #003b70;
+  border-color: #fecc00;
+}
+
+.menu-toggle-ouvert:hover {
+  background: white;
+  color: #003b70;
+}
+
+/* ================================
+   FOND SOMBRE
+================================ */
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+/* ================================
+   LOGO
+================================ */
+
 .sidebar-logo {
-  padding: 10px 12px 30px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-  margin-top: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 10px 28px;
+  margin-top: 45px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.logo-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #fecc00;
+  color: #003b70;
+  font-size: 17px;
+  font-weight: 900;
+  flex-shrink: 0;
 }
 
 .sidebar-logo h2 {
-  color: white;
-  font-size: 23px;
   margin: 0;
+  font-size: 19px;
+  font-weight: 800;
 }
 
 .sidebar-logo h2 span {
-  color: #FECC00;
+  color: #fecc00;
 }
 
 .sidebar-logo p {
-  color: #dbeafe;
-  font-size: 12px;
-  margin-top: 8px;
+  margin: 6px 0 0;
+  color: #bfdbfe;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
 }
 
-/* Menu */
+/* ================================
+   MENU DE NAVIGATION
+================================ */
+
+.sidebar-menu {
+  margin-top: 28px;
+}
+
 .menu-titre {
-  color: #FECC00;
-  font-size: 11px;
-  font-weight: bold;
-  margin: 30px 12px 15px;
+  margin: 0 10px 16px;
+  color: #93c5fd;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
 }
 
 .sidebar-menu nav {
@@ -94,49 +161,211 @@
 .menu-link {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 14px 12px;
-  color: white;
+  gap: 14px;
+  padding: 14px 13px;
+
+  color: #e0f2fe;
   text-decoration: none;
-  border-radius: 8px;
+
+  border-radius: 12px;
   font-size: 14px;
-  transition: 0.3s;
+  font-weight: 500;
+
+  transition: all 0.25s ease;
+}
+
+/* ICÔNES SVG */
+
+.menu-icon {
+  width: 25px;
+  height: 25px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+}
+
+.menu-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  display: block;
+}
+
+.menu-label {
+  flex: 1;
 }
 
 .menu-link:hover {
-  background: #FECC00;
-  color: #172554;
-  font-weight: bold;
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  transform: translateX(4px);
 }
 
-.menu-link span {
-  font-size: 19px;
+.menu-link-actif {
+  background: #fecc00;
+  color: #073763;
+  font-weight: 800;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
 }
 
-/* Pied du menu */
+.menu-link-actif:hover {
+  background: #ffda35;
+  color: #073763;
+}
+
+.menu-indicateur {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.menu-link-actif .menu-indicateur {
+  background: #075b9c;
+}
+
+/* ================================
+   PIED DU SIDEBAR
+================================ */
+
 .sidebar-footer {
   margin-top: auto;
-  padding: 18px 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 18px 5px 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-.sidebar-footer p {
-  font-weight: bold;
-  margin-bottom: 5px;
+.footer-identite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
-.sidebar-footer small {
-  color: #dbeafe;
+.footer-logo {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.13);
+  color: #fecc00;
+  font-size: 13px;
+  font-weight: 900;
+  flex-shrink: 0;
 }
 
-/* Adaptation aux petits écrans */
+.footer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.footer-info strong {
+  font-size: 12px;
+}
+
+.footer-info small {
+  color: #bfdbfe;
+  font-size: 10px;
+}
+
+/* ================================
+   BOUTON DECONNEXION
+================================ */
+
+.btn-deconnexion-sidebar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 13px;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+
+  background: rgba(220, 38, 38, 0.16);
+  color: #fecaca;
+
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+
+  transition: all 0.3s ease;
+}
+
+.btn-deconnexion-sidebar:hover {
+  background: #dc2626;
+  color: white;
+  border-color: #dc2626;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(220, 38, 38, 0.25);
+}
+
+.deconnexion-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deconnexion-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
 @media (max-width: 600px) {
   .sidebar {
-    width: 280px;
+    width: min(285px, 85vw);
   }
 
   .menu-toggle {
-    top: 12px;
-    left: 12px;
+    top: 13px;
+    left: 13px;
+    width: 43px;
+    height: 43px;
   }
+
+  .menu-toggle-ouvert {
+    left: min(calc(85vw - 55px), 295px);
+  }
+
+  .sidebar-logo {
+    margin-top: 45px;
+  }
+
+  .menu-link {
+    padding: 15px 13px;
+  }
+}
+/* CORRECTION DEFINITIVE DU BOUTON HAMBURGER */
+
+.menu-toggle {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+}
+
+.menu-toggle svg {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  flex-shrink: 0 !important;
+}
+
+.menu-toggle-ouvert {
+  background: #fecc00 !important;
+  color: #003b70 !important;
 }

@@ -48,36 +48,55 @@ function SalleList({ salles, onSupprimer, onModifier }: SalleListProps) {
         <div key={salle.id}>
           {salleEnCours === salle.id ? (
             <>
-              <input value={nom} onChange={(e) => setNom(e.target.value)} />
+              <input
+                value={nom}
+                onChange={(e) => setNom(e.target.value)}
+              />
+
               <input
                 type="number"
                 value={capacite}
                 onChange={(e) => setCapacite(e.target.value)}
               />
+
               <input
                 value={equipement}
                 onChange={(e) => setEquipement(e.target.value)}
               />
 
-              <button onClick={() => enregistrerModification(salle.id)}>
+              <button
+                className="btn-enregistrer"
+                onClick={() => enregistrerModification(salle.id)}
+              >
                 Enregistrer
               </button>
 
-              <button onClick={() => setSalleEnCours(null)}>
+              <button
+                className="btn-annuler"
+                onClick={() => setSalleEnCours(null)}
+              >
                 Annuler
               </button>
             </>
           ) : (
             <>
               <h3>{salle.nom}</h3>
+
               <p>Capacité : {salle.capacite} personnes</p>
+
               <p>Équipements : {salle.equipement}</p>
 
-              <button onClick={() => commencerModification(salle)}>
+              <button
+                className="btn-modifier"
+                onClick={() => commencerModification(salle)}
+              >
                 Modifier
               </button>
 
-              <button onClick={() => onSupprimer(salle.id)}>
+              <button
+                className="btn-supprimer"
+                onClick={() => onSupprimer(salle.id)}
+              >
                 Supprimer
               </button>
             </>

@@ -1,335 +1,353 @@
-/* =====================================
-   EN-TÊTE PRINCIPAL
-===================================== */
+/* ==============================
+   HEADER PRINCIPAL
+================================ */
 
 .header-app {
   width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-
-  /* Espace supplémentaire pour le bouton du menu */
-  padding: 20px 25px 20px 75px;
-
-  margin-bottom: 30px;
+  min-height: 85px;
+  padding: 15px 30px;
   background: #ffffff;
-  border-radius: 12px;
-
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
   box-sizing: border-box;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   position: relative;
-  z-index: 5;
+  z-index: 100;
 }
 
-/* =====================================
-   TITRE
-===================================== */
-
-.header-titre {
-  min-width: 0;
-}
+/* TITRE */
 
 .header-titre h2 {
   margin: 0;
-  color: #0069B5;
-  font-size: 23px;
-  font-weight: bold;
+  color: #0069b5;
+  font-size: 21px;
+  font-weight: 700;
 }
 
 .header-titre p {
-  margin: 7px 0 0;
-  color: #777;
-  font-size: 14px;
+  margin: 5px 0 0;
+  color: #6b7280;
+  font-size: 13px;
 }
 
-/* =====================================
-   INFORMATIONS
-===================================== */
+/* PARTIE DROITE */
 
 .header-informations {
   display: flex;
   align-items: center;
-  gap: 22px;
-  flex-shrink: 0;
+  gap: 25px;
 }
 
-/* =====================================
-   DATE
-===================================== */
+/* DATE */
 
 .header-date {
-  color: #555;
-  font-size: 14px;
+  color: #555555;
+  font-size: 13px;
   text-transform: capitalize;
-  white-space: nowrap;
 }
 
-/* =====================================
+/* ==============================
    NOTIFICATIONS
-===================================== */
+================================ */
 
 .notification-container {
   position: relative;
 }
 
 .header-notification {
-  position: relative;
-  width: 75px;
-  height: 55px;
-
+  width: 43px;
+  height: 43px;
+  border: none;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #0069b5;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  background: #0069B5;
-  color: white;
-
-  border: none;
-  border-radius: 10px;
-
-  font-size: 23px;
+  position: relative;
   cursor: pointer;
-
-  transition: 0.3s;
+  transition: 0.2s;
 }
 
 .header-notification:hover {
-  background: #00538f;
-  transform: translateY(-2px);
+  background: #dbeafe;
+  color: #00518c;
 }
 
-/* Nombre de notifications */
+.header-notification svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* COMPTEUR */
 
 .notification-badge {
   position: absolute;
-  top: -7px;
-  right: -7px;
-
-  min-width: 21px;
-  height: 21px;
-
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: #ef4444;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  background: #FECC00;
-  color: #222;
-
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: bold;
-  padding: 2px;
+  box-sizing: border-box;
 }
 
-/* =====================================
-   PANNEAU DES NOTIFICATIONS
-===================================== */
+/* PANNEAU */
 
 .notification-panel {
   position: absolute;
-  top: 65px;
-  right: 0;
-
-  width: 320px;
-  max-width: calc(100vw - 30px);
-
+  top: 55px;
+  right: -10px;
+  width: 340px;
+  max-height: 420px;
+  overflow-y: auto;
   background: white;
-  border-radius: 12px;
-  padding: 18px;
-
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-
-  z-index: 1000;
+  border-radius: 10px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e5e7eb;
+  z-index: 200;
 }
 
+/* ENTETE DU PANNEAU */
+
 .notification-entete {
+  padding: 15px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  border-bottom: 1px solid #eee;
-  padding-bottom: 12px;
-  margin-bottom: 12px;
+  border-bottom: 1px solid #eeeeee;
 }
 
 .notification-entete h3 {
-  color: #0069B5;
-  font-size: 17px;
   margin: 0;
-}
-
-.notification-entete span {
-  background: #edf6fc;
-  color: #0069B5;
-  padding: 5px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.notification-liste {
-  max-height: 250px;
-  overflow-y: auto;
-}
-
-.notification-vide {
-  color: #888;
-  font-size: 13px;
-  text-align: center;
-  padding: 15px 0;
-}
-
-.notification-item {
-  padding: 12px 5px;
-  border-bottom: 1px solid #eee;
-}
-
-.notification-item strong {
-  display: block;
-  color: #333;
-  font-size: 13px;
-}
-
-.notification-item p {
-  color: #888;
-  font-size: 11px;
-  margin: 7px 0 0;
+  font-size: 16px;
+  color: #222222;
 }
 
 .notification-fermer {
-  width: 100%;
-  padding: 10px;
-  margin-top: 15px;
-
-  background: #0069B5;
-  color: white;
-
   border: none;
-  border-radius: 7px;
-
-  font-weight: bold;
+  background: transparent;
+  font-size: 25px;
+  color: #666666;
   cursor: pointer;
-  transition: 0.3s;
 }
 
-.notification-fermer:hover {
-  background: #00538f;
+/* LISTE */
+
+.notification-liste {
+  display: flex;
+  flex-direction: column;
 }
 
-/* =====================================
-   PROFIL ADMINISTRATEUR
-===================================== */
+.notification-item {
+  padding: 14px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.notification-non-lue {
+  background: #eff6ff;
+}
+
+.notification-lue {
+  background: #ffffff;
+}
+
+.notification-contenu {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.notification-point {
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+.notification-lue .notification-point {
+  background: #cbd5e1;
+}
+
+.notification-contenu p {
+  margin: 0;
+  color: #333333;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.notification-contenu small {
+  display: block;
+  margin-top: 5px;
+  color: #888888;
+  font-size: 11px;
+}
+
+/* BOUTON MARQUER COMME LUE */
+
+.notification-marquer {
+  margin: 10px 0 0 19px;
+  padding: 5px 9px;
+  border: none;
+  border-radius: 5px;
+  background: #dbeafe;
+  color: #0069b5;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.notification-marquer:hover {
+  background: #bfdbfe;
+}
+
+/* AUCUNE NOTIFICATION */
+
+.notification-vide {
+  padding: 25px 15px;
+  text-align: center;
+  color: #777777;
+  font-size: 13px;
+}
+
+/* ==============================
+   PROFIL
+================================ */
+
+.profil-container {
+  position: relative;
+}
 
 .header-profil {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.header-profil:hover {
+  background: #f1f5f9;
 }
 
 .profil-avatar {
-  width: 42px;
-  height: 42px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  background: #0069B5;
-  color: white;
-
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-
+  background: #0069b5;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
   font-weight: bold;
-  font-size: 18px;
+}
+
+.profil-informations {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
 }
 
 .profil-informations strong {
-  display: block;
-  color: #333;
-  font-size: 14px;
+  color: #222222;
+  font-size: 13px;
 }
 
 .profil-informations small {
-  display: block;
-  color: #888;
-  font-size: 12px;
-  margin-top: 5px;
+  color: #777777;
+  font-size: 11px;
 }
 
-/* =====================================
-   TABLETTES
-===================================== */
-
-@media (max-width: 1000px) {
-  .header-app {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-
-  .header-informations {
-    gap: 15px;
-  }
+.profil-fleche {
+  color: #666666;
+  font-size: 10px;
 }
 
-/* =====================================
-   TÉLÉPHONES
-===================================== */
+/* MENU PROFIL */
+
+.profil-menu {
+  position: absolute;
+  top: 55px;
+  right: 0;
+  width: 180px;
+  padding: 8px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+  z-index: 200;
+}
+
+.profil-menu button {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #333333;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.profil-menu button:hover {
+  background: #eff6ff;
+  color: #0069b5;
+}
+
+.profil-menu hr {
+  border: none;
+  border-top: 1px solid #eeeeee;
+  margin: 5px 0;
+}
+
+.profil-menu .profil-deconnexion {
+  color: #dc2626;
+}
+
+.profil-menu .profil-deconnexion:hover {
+  background: #fee2e2;
+}
+
+/* ==============================
+   RESPONSIVE
+================================ */
 
 @media (max-width: 768px) {
   .header-app {
-    flex-direction: column;
-    align-items: flex-start;
-
-    /* On conserve l'espace du bouton du menu */
-    padding: 20px 18px 20px 70px;
+    padding: 12px 15px;
+    flex-wrap: wrap;
   }
 
   .header-titre h2 {
-    font-size: 19px;
+    font-size: 17px;
   }
 
   .header-titre p {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .header-informations {
     width: 100%;
-    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 12px;
-  }
-
-  .header-date {
-    font-size: 12px;
-  }
-
-  .header-notification {
-    width: 55px;
-    height: 45px;
-  }
-
-  .profil-avatar {
-    width: 36px;
-    height: 36px;
-  }
-
-  .notification-panel {
-    right: -60px;
-  }
-}
-
-/* =====================================
-   PETITS TÉLÉPHONES
-===================================== */
-
-@media (max-width: 400px) {
-  .header-app {
-    padding-left: 65px;
-  }
-
-  .header-informations {
     gap: 10px;
   }
 
@@ -337,7 +355,19 @@
     font-size: 11px;
   }
 
-  .profil-informations strong {
-    font-size: 12px;
+  .notification-panel {
+    width: 290px;
+    right: -70px;
+  }
+
+  .profil-informations {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .notification-panel {
+    width: 270px;
+    right: -65px;
   }
 }

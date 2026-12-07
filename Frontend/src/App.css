@@ -37,7 +37,6 @@ body {
   width: 100%;
   min-height: 100vh;
   padding: 80px 30px 30px;
-  box-sizing: border-box;
   transition: 0.3s ease;
 }
 
@@ -148,7 +147,7 @@ button {
   border-radius: 8px;
   font-weight: bold;
   cursor: pointer;
-  transition: 0.3s;
+  transition: 0.3s ease;
 }
 
 button:hover {
@@ -157,39 +156,52 @@ button:hover {
   color: #171717;
 }
 
-/* Boutons Modifier et Supprimer des listes */
+/* =================================
+   BOUTON MODIFIER
+================================= */
 
-section button:first-of-type {
-  background-color: #0069B5;
+button.btn-modifier {
+  background: #0069B5;
+  border-color: #0069B5;
   color: white;
 }
 
-section button:last-of-type {
-  background-color: #dc2626;
+button.btn-modifier:hover {
+  background: #004d85;
+  border-color: #004d85;
   color: white;
 }
 
-section button:first-of-type:hover {
-  background-color: #004d85;
+/* =================================
+   BOUTON SUPPRIMER
+================================= */
+
+button.btn-supprimer {
+  background: #dc2626;
+  border-color: #dc2626;
   color: white;
 }
 
-section button:last-of-type:hover {
-  background-color: #991b1b;
+button.btn-supprimer:hover {
+  background: #991b1b;
+  border-color: #991b1b;
   color: white;
 }
 
-/* Boutons d'enregistrement */
+/* =================================
+   BOUTON ENREGISTRER
+================================= */
 
 button[type="submit"] {
-  background-color: #16a34a;
+  background: #16a34a;
   border-color: #16a34a;
   color: white;
 }
 
 button[type="submit"]:hover {
-  background-color: #15803d;
+  background: #15803d;
   border-color: #15803d;
+  color: white;
 }
 
 /* =================================
@@ -417,29 +429,38 @@ section button {
 .btn-supprimer-cours {
   flex: 1;
   padding: 11px;
-  border: none;
   border-radius: 8px;
   font-weight: bold;
   cursor: pointer;
   transition: 0.2s;
 }
 
-.btn-modifier-cours {
+/* Modifier un cours */
+
+button.btn-modifier-cours {
   background: #0069b5;
+  border-color: #0069b5;
   color: white;
 }
 
-.btn-modifier-cours:hover {
+button.btn-modifier-cours:hover {
   background: #00528f;
+  border-color: #00528f;
+  color: white;
 }
 
-.btn-supprimer-cours {
+/* Supprimer un cours */
+
+button.btn-supprimer-cours {
   background: #fee2e2;
+  border-color: #fee2e2;
   color: #dc2626;
 }
 
-.btn-supprimer-cours:hover {
+button.btn-supprimer-cours:hover {
   background: #fecaca;
+  border-color: #fecaca;
+  color: #991b1b;
 }
 
 /* =================================
@@ -534,5 +555,146 @@ section button {
 
   .cours-actions {
     flex-direction: column;
+  }
+}
+/* ==============================
+   PAGE MON PROFIL
+============================== */
+
+.profil-page {
+  width: 100%;
+  padding: 30px;
+}
+
+.profil-page-entete {
+  margin-bottom: 30px;
+}
+
+.profil-page-entete span {
+  color: #0069b5;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.profil-page-entete h1 {
+  color: #173b59;
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.profil-page-entete p {
+  color: #718096;
+  font-size: 15px;
+}
+
+.profil-carte {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 35px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(20, 50, 80, 0.08);
+}
+
+.profil-carte-haut {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.profil-grand-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0069b5, #004477);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+  border: 5px solid #e6f3fc;
+}
+
+.profil-identite h2 {
+  color: #173b59;
+  font-size: 23px;
+  margin: 0 0 8px;
+}
+
+.profil-identite span {
+  background: #e6f3fc;
+  color: #0069b5;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profil-separateur {
+  height: 1px;
+  background: #e9eef3;
+  margin: 30px 0;
+}
+
+.profil-carte h3 {
+  color: #173b59;
+  font-size: 18px;
+  margin-bottom: 22px;
+}
+
+.profil-informations-grille {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.profil-information {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: #f7faff;
+  border: 1px solid #e8eff6;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.profil-information span {
+  color: #718096;
+  font-size: 13px;
+}
+
+.profil-information strong {
+  color: #173b59;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.profil-information-large {
+  grid-column: 1 / -1;
+}
+
+/* Adaptation mobile */
+@media (max-width: 600px) {
+  .profil-page {
+    padding: 15px;
+  }
+
+  .profil-carte {
+    padding: 22px;
+  }
+
+  .profil-carte-haut {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .profil-informations-grille {
+    grid-template-columns: 1fr;
+  }
+
+  .profil-information-large {
+    grid-column: auto;
   }
 }

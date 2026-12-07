@@ -2,7 +2,7 @@ type MessageProps = {
   nom: string;
   prenom: string;
   email: string;
-  onSupprimer:()=>void;
+  onSupprimer: () => void;
   onModifier: () => void;
 };
 
@@ -12,15 +12,26 @@ function Message({
   email,
   onSupprimer,
   onModifier,
-  }: MessageProps) {
+}: MessageProps) {
   return (
     <div>
       <h3>{nom} {prenom}</h3>
+
       <p>Email : {email}</p>
-      <button onClick={onSupprimer}>
-            supprimer 
+
+      <button
+        className="btn-supprimer"
+        onClick={onSupprimer}
+      >
+        Supprimer
       </button>
-      <button onClick={onModifier}>Modifier</button>
+
+      <button
+        className="btn-modifier"
+        onClick={onModifier}
+      >
+        Modifier
+      </button>
     </div>
   );
 }

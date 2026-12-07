@@ -23,6 +23,14 @@ export class CoursService {
     const debut = new Date(createCourDto.date_debut);
     const fin = new Date(createCourDto.date_fin);
 
+    console.log("Date début reçue :", createCourDto.date_debut);
+   console.log("Date fin reçue :", createCourDto.date_fin);
+
+   console.log("Début converti :", debut);
+   console.log("Fin convertie :", fin);
+
+   console.log("Comparaison fin <= début :", fin <= debut);
+
     if (
       isNaN(debut.getTime()) ||
       isNaN(fin.getTime()) ||

@@ -1,0 +1,175 @@
+/* PAGE PRINCIPALE */
+.parametres-page {
+  padding: 30px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* EN-TÊTE */
+.parametres-entete {
+  margin-bottom: 30px;
+}
+
+.parametres-entete span {
+  color: #0069b5;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.parametres-entete h1 {
+  color: #173b59;
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.parametres-entete p {
+  color: #718096;
+}
+
+/* CARTES */
+.parametres-carte {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  margin-bottom: 25px;
+  max-width: 900px;
+  box-sizing: border-box;
+  box-shadow: 0 8px 25px rgba(20, 50, 80, 0.07);
+}
+
+/* EN-TÊTE DES CARTES */
+.parametres-carte-entete {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.parametres-icone {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #e6f3fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.parametres-carte-entete h2 {
+  color: #173b59;
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+
+.parametres-carte-entete p {
+  color: #718096;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* FORMULAIRES */
+.parametres-carte form {
+  display: block;
+  width: 100%;
+}
+
+.parametres-formulaire-grille {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.parametres-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.parametres-champ label {
+  color: #173b59;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.parametres-champ input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  border: 1px solid #dce5ee;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.parametres-champ input:focus {
+  border-color: #0069b5;
+  box-shadow: 0 0 0 3px rgba(0, 105, 181, 0.1);
+}
+
+.champ-large {
+  grid-column: 1 / -1;
+}
+
+/* MESSAGES */
+.parametres-message {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #e8f7ed;
+  color: #18733b;
+  border: 1px solid #b8e4c6;
+  padding: 12px 18px;
+  border-radius: 8px;
+  margin: 5px 0 20px;
+  font-size: 14px;
+}
+
+/* BOUTONS */
+.parametres-bouton {
+  background: #0069b5;
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.parametres-bouton:hover {
+  background: #004f8a;
+}
+
+.parametres-bouton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .parametres-page {
+    padding: 15px;
+  }
+
+  .parametres-carte {
+    padding: 20px;
+  }
+
+  .parametres-formulaire-grille {
+    grid-template-columns: 1fr;
+  }
+
+  .champ-large {
+    grid-column: auto;
+  }
+
+  .parametres-entete h1 {
+    font-size: 25px;
+  }
+}

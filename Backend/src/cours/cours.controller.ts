@@ -1,8 +1,10 @@
-import {Controller,Get,Post,Body,Patch,Param, Delete,Query,} from '@nestjs/common';
+import {Controller,Get,Post,Body,Patch,Param, Delete,Query,UseGuards} from '@nestjs/common';
 import { CoursService } from './cours.service.js';
 import { CreateCourDto } from './dto/create-cour.dto.js';
 import { UpdateCourDto } from './dto/update-cour.dto.js';
+import { JwtAuthGuard} from '../auth/jwt-auth.guard.js'
 
+@UseGuards( JwtAuthGuard )
 @Controller('cours')
 export class CoursController {
   constructor(private readonly coursService: CoursService) {}
@@ -15,9 +17,11 @@ findPlanning(
   return this.coursService.findPlanning(debut, fin);
 }
   @Post()
-  create(@Body() createCourDto: CreateCourDto) {
-    return this.coursService.create(createCourDto);
-  }
+create(@Body() createCourDto: CreateCourDto) {
+  console.log("Données reçues par le contrôleur :", createCourDto);
+
+  return this.coursService.create(createCourDto);
+}
 
   @Get()
   findAll() {

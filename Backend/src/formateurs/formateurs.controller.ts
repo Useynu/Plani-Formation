@@ -1,6 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { FormateursService } from './formateurs.service.js';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
 
+import { FormateursService } from './formateurs.service.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+
+@UseGuards(JwtAuthGuard)
 @Controller('formateurs')
 export class FormateursController {
 
@@ -11,32 +23,34 @@ export class FormateursController {
   afficherFormateurs() {
     return this.formateursService.afficherFormateurs();
   }
- // Récupérer un formateur par son ID
-@Get(':id')
-afficherFormateur(@Param('id') id: string) {
-  return this.formateursService.afficherFormateur(Number(id));
-}
+
+  // Récupérer un formateur par son ID
+  @Get(':id')
+  afficherFormateur(@Param('id') id: string) {
+    return this.formateursService.afficherFormateur(Number(id));
+  }
+
   // Ajouter un nouveau formateur
   @Post()
   ajouterFormateur(@Body() formateur: any) {
     return this.formateursService.ajouterFormateur(formateur);
   }
-  //modifier un formateur
-  @Patch(':id')
-modifierFormateur(
-  @Param('id') id: string,
-  @Body() nouvellesDonnees: any
-) {
-  return this.formateursService.modifierFormateur(
-    Number(id),
-    nouvellesDonnees
-  );
-}
-//Supprimer un formateur
-  // SUPPRIMER UN FORMATEUR (DELETE)
-@Delete(':id')
-supprimerFormateur(@Param('id') id: string) {
-  return this.formateursService.supprimerFormateur(Number(id));
-}
 
+  // Modifier un formateur
+  @Patch(':id')
+  modifierFormateur(
+    @Param('id') id: string,
+    @Body() nouvellesDonnees: any,
+  ) {
+    return this.formateursService.modifierFormateur(
+      Number(id),
+      nouvellesDonnees,
+    );
+  }
+
+  // Supprimer un formateur
+  @Delete(':id')
+  supprimerFormateur(@Param('id') id: string) {
+    return this.formateursService.supprimerFormateur(Number(id));
+  }
 }

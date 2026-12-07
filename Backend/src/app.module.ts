@@ -9,6 +9,7 @@ import { FormateursModule } from './formateurs/formateurs.module.js';
 import { SallesModule } from './salles/salles.module.js';
 import { GroupesModule } from './groupes/groupes.module.js';
 import { CoursModule } from './cours/cours.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { CoursModule } from './cours/cours.module.js';
     SallesModule,
     GroupesModule,
     CoursModule,
+    AuthModule,
   ],
 
   controllers: [AppController],

@@ -33,6 +33,7 @@ function FormateurForm({ onAjouter }: FormateurFormProps) {
           placeholder="Nom du formateur"
           value={nom}
           onChange={(event) => setNom(event.target.value)}
+          required
         />
 
         <input
@@ -40,6 +41,7 @@ function FormateurForm({ onAjouter }: FormateurFormProps) {
           placeholder="Prénom du formateur"
           value={prenom}
           onChange={(event) => setPrenom(event.target.value)}
+          required
         />
 
         <input
@@ -47,9 +49,12 @@ function FormateurForm({ onAjouter }: FormateurFormProps) {
           placeholder="Adresse e-mail"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          required
         />
 
-        <button type="submit">Enregistrer</button>
+        <button type="submit" className="btn-enregistrer">
+          Enregistrer
+        </button>
       </form>
     </div>
   );
