@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import './Auth.css';
 
-   function Login({
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+function Login({
   onConnexionReussie,
   onAllerInscription,
 }: {
@@ -15,7 +17,7 @@ import './Auth.css';
     e.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:3000/auth/login', {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -35,9 +37,29 @@ import './Auth.css';
 
       localStorage.setItem('access_token', data.access_token);
 
-     onConnexionReussie();
+      onConnexionReussie();
 
       alert('Connexion réussie !');
+    } catch (error) {
+      alert('Impossible de contacter le serveur.');
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const email = prompt('Saisissez votre adresse e-mail :');
+
+    if (!email) return;
+
+    try {
+      await fetch(`${API_URL}/auth/forgot-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      alert('Si cette adresse existe, un lien de réinitialisation sera envoyé.');
     } catch (error) {
       alert('Impossible de contacter le serveur.');
     }
@@ -66,41 +88,24 @@ import './Auth.css';
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-          
-        <button
-  type="button"
-  className="btn-forgot"
-  onClick={() => {
-    const email = prompt('Saisissez votre adresse e-mail :');
 
-    if (email) {
-      fetch('http://localhost:3000/auth/forgot-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-      })
-        .then(() => {
-          alert('Si cette adresse existe, un lien de réinitialisation sera envoyé.');
-        })
-        .catch(() => {
-          alert('Impossible de contacter le serveur.');
-        });
-    }
-  }}
->
-  Mot de passe oublié ?
-</button>
+        <button
+          type="button"
+          className="btn-forgot"
+          onClick={handleForgotPassword}
+        >
+          Mot de passe oublié ?
+        </button>
 
         <button type="submit">Se connecter</button>
+
         <button
-           type="button"
-            className="btn-inscription"
-             onClick={onAllerInscription}
-             >
-              Créer un compte
-          </button>
+          type="button"
+          className="btn-inscription"
+          onClick={onAllerInscription}
+        >
+          Créer un compte
+        </button>
       </form>
     </div>
   );

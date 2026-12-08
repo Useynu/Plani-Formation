@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import "./Planning.css";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+
 type Cours = {
   id: number;
   intitule: string;
@@ -83,7 +85,7 @@ function Planning({ formateurs, salles, groupes }: PlanningProps) {
         }
 
         const response = await fetch(
-          `http://localhost:3000/cours/planning?debut=${debutAPI}&fin=${finAPIString}`,
+          `${API_URL}/cours/planning?debut=${debutAPI}&fin=${finAPIString}`,
           {
             method: "GET",
             headers: {
@@ -225,7 +227,7 @@ function Planning({ formateurs, salles, groupes }: PlanningProps) {
         throw new Error("Vous devez vous connecter.");
       }
 
-      const reponse = await fetch("http://localhost:3000/cours", {
+      const reponse = await fetch(`${API_URL}/cours`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -265,7 +267,7 @@ function Planning({ formateurs, salles, groupes }: PlanningProps) {
 
       // Recharger le planning
       const nouvelleReponse = await fetch(
-        `http://localhost:3000/cours/planning?debut=${debutAPI}&fin=${finAPIString}`,
+        `${API_URL}/cours/planning?debut=${debutAPI}&fin=${finAPIString}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

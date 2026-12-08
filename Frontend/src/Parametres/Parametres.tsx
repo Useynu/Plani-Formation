@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import "./Parametres.css";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+
 type Utilisateur = {
   userId: number;
   nom: string;
@@ -16,8 +18,6 @@ type ParametresProps = {
     email: string;
   }) => void;
 };
-
-const API_URL = "http://localhost:3000";
 
 function Parametres({
   utilisateur,
@@ -40,7 +40,6 @@ function Parametres({
     useState(false);
 
   // CHARGER LES INFORMATIONS DU PROFIL
-
   useEffect(() => {
     if (utilisateur) {
       setNom(utilisateur.nom);
@@ -50,14 +49,12 @@ function Parametres({
   }, [utilisateur]);
 
   // RÉCUPÉRER LE TOKEN
-
   const getAuthHeaders = () => ({
     Authorization: `Bearer ${localStorage.getItem("access_token") ?? ""}`,
     "Content-Type": "application/json",
   });
 
   // MODIFIER LE PROFIL
-
   const modifierProfil = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -104,7 +101,6 @@ function Parametres({
   };
 
   // CHANGER LE MOT DE PASSE
-
   const changerMotDePasse = async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
@@ -129,17 +125,14 @@ function Parametres({
     setChargementMotDePasse(true);
 
     try {
-      const response = await fetch(
-        `${API_URL}/auth/change-password`,
-        {
-          method: "PATCH",
-          headers: getAuthHeaders(),
-          body: JSON.stringify({
-            currentPassword: ancienMotDePasse,
-            newPassword: nouveauMotDePasse,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/auth/change-password`, {
+        method: "PATCH",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          currentPassword: ancienMotDePasse,
+          newPassword: nouveauMotDePasse,
+        }),
+      });
 
       const resultat = await response.json();
 
@@ -147,7 +140,8 @@ function Parametres({
         throw new Error(
           Array.isArray(resultat.message)
             ? resultat.message.join(", ")
-            : resultat.message || "Erreur lors du changement du mot de passe."
+            : resultat.message ||
+                "Erreur lors du changement du mot de passe."
         );
       }
 
@@ -169,7 +163,6 @@ function Parametres({
 
   return (
     <div className="parametres-page">
-
       <div className="parametres-entete">
         <span>CONFIGURATION DU COMPTE</span>
         <h1>Paramètres</h1>
@@ -179,7 +172,6 @@ function Parametres({
       </div>
 
       {/* INFORMATIONS PERSONNELLES */}
-
       <div className="parametres-carte">
         <div className="parametres-carte-entete">
           <div className="parametres-icone">👤</div>
@@ -192,7 +184,6 @@ function Parametres({
 
         <form onSubmit={modifierProfil}>
           <div className="parametres-formulaire-grille">
-
             <div className="parametres-champ">
               <label>Nom</label>
               <input
@@ -222,13 +213,10 @@ function Parametres({
                 required
               />
             </div>
-
           </div>
 
           {messageProfil && (
-            <div className="parametres-message">
-              {messageProfil}
-            </div>
+            <div className="parametres-message">{messageProfil}</div>
           )}
 
           <button
@@ -244,7 +232,6 @@ function Parametres({
       </div>
 
       {/* SÉCURITÉ DU COMPTE */}
-
       <div className="parametres-carte">
         <div className="parametres-carte-entete">
           <div className="parametres-icone">🔒</div>
@@ -256,7 +243,6 @@ function Parametres({
         </div>
 
         <form onSubmit={changerMotDePasse}>
-
           <div className="parametres-champ">
             <label>Ancien mot de passe</label>
             <input
@@ -285,9 +271,7 @@ function Parametres({
             <input
               type="password"
               value={confirmationMotDePasse}
-              onChange={(e) =>
-                setConfirmationMotDePasse(e.target.value)
-              }
+              onChange={(e) => setConfirmationMotDePasse(e.target.value)}
               placeholder="Confirmez votre nouveau mot de passe"
               minLength={8}
               required
@@ -309,10 +293,8 @@ function Parametres({
               ? "Modification..."
               : "Modifier le mot de passe"}
           </button>
-
         </form>
       </div>
-
     </div>
   );
 }

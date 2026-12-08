@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import './Auth.css';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 function Register({
   onAllerConnexion,
 }: {
@@ -15,7 +17,7 @@ function Register({
     e.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:3000/auth/register', {
+      const response = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -37,9 +39,7 @@ function Register({
 
       alert('Inscription réussie !');
 
-      // Retourner à la page de connexion
       onAllerConnexion();
-
     } catch (error) {
       alert('Impossible de contacter le serveur.');
     }
