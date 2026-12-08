@@ -33,7 +33,7 @@ export class MailService {
   async sendPasswordResetEmail(email: string, token: string) {
 
     // Création du lien de réinitialisation
-    const lien = `http://localhost:5173/reset-password?token=${token}`;
+    const lien = `${this.configService.get<string>('FRONTEND_URL')}/reset-password?token=${token}`;
 
     // Envoi de l'email
     await this.transporter.sendMail({
