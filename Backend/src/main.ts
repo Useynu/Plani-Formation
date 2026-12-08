@@ -5,13 +5,15 @@ import { AppModule } from './app.module.js';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Autoriser le frontend à communiquer avec NestJS
+  // Autoriser le frontend local et le frontend hébergé sur Render
   app.enableCors({
     origin: [
       'http://localhost:5173',
-      process.env.FRONTEND_URL,
-    ].filter(Boolean),
+      'https://plani-formation.onrender.com',
+    ],
     credentials: true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   // Validation automatique des données
