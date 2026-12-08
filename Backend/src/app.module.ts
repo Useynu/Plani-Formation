@@ -28,9 +28,10 @@ import { AuthModule } from './auth/auth.module.js';
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
-        ssl: {
-             rejectUnauthorized: false,
-        },
+        
+        ssl: configService.get<string>('DB_SSL') === 'true'
+  ? { rejectUnauthorized: false }
+  : false,
         autoLoadEntities: true,
         synchronize: false,
       }),

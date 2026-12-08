@@ -1,12 +1,7 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
 @Entity({ name: 'cours' })
 export class Cour {
-
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -36,9 +31,12 @@ export class Cour {
   })
   statut: string;
 
-  @Column({ type: 'timestamptz', name: 'created_at' })
-  created_at: Date;
+  @Column({ type: 'timestamptz', name: 'created_at', nullable: true })
+  created_at: Date | null;
 
-  @Column({ type: 'timestamptz', name: 'updated_at' })
-  updated_at: Date;
+  @Column({ type: 'timestamptz', name: 'updated_at', nullable: true })
+  updated_at: Date | null;
+
+  @Column({ type: 'integer' })
+  user_id: number;
 }

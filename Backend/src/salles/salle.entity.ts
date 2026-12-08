@@ -13,4 +13,7 @@ export class Salle {
 
   @Column({ nullable: true })
   equipement: string;
+
+  @Column({ type: 'integer' })
+  user_id: number;
 }

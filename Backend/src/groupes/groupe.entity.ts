@@ -13,4 +13,7 @@ export class Groupe {
 
   @Column({ nullable: true })
   niveau: string;
+
+  @Column({ type: 'integer' })
+  user_id: number;
 }

@@ -19,4 +19,7 @@ export class Formateur {
 
   @Column({ nullable: true })
   telephone: string;
+
+  @Column({ type: 'integer' })
+  user_id: number;
 }

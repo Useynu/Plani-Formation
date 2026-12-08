@@ -1,6 +1,12 @@
-import { Injectable, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
+
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+
 import { Salle } from './salle.entity.js';
 
 @Injectable()
@@ -10,41 +16,69 @@ export class SallesService {
     private salleRepository: Repository<Salle>,
   ) {}
 
-  // Afficher toutes les salles
-  afficherSalles() {
-    return this.salleRepository.find();
+  // Afficher uniquement les salles de l'utilisateur connecté
+  afficherSalles(userId: number) {
+    return this.salleRepository.find({
+      where: { user_id: userId },
+    });
   }
 
-  // Afficher une salle par son ID
-  afficherSalle(id: number) {
-    return this.salleRepository.findOneBy({ id });
+  // Afficher une salle appartenant à l'utilisateur connecté
+  afficherSalle(id: number, userId: number) {
+    return this.salleRepository.findOneBy({
+      id,
+      user_id: userId,
+    });
   }
 
-  // Ajouter une salle
-  ajouterSalle(salle: Partial<Salle>) {
-    const nouvelleSalle = this.salleRepository.create(salle);
+  // Ajouter une salle à l'utilisateur connecté
+  ajouterSalle(salle: Partial<Salle>, userId: number) {
+    const nouvelleSalle = this.salleRepository.create({
+      ...salle,
+      user_id: userId,
+    });
+
     return this.salleRepository.save(nouvelleSalle);
   }
 
-  // Modifier une salle
-  async modifierSalle(id: number, nouvellesDonnees: Partial<Salle>) {
-    await this.salleRepository.update(id, nouvellesDonnees);
-    return this.salleRepository.findOneBy({ id });
+  // Modifier uniquement une salle appartenant à l'utilisateur connecté
+  async modifierSalle(
+    id: number,
+    nouvellesDonnees: Partial<Salle>,
+    userId: number,
+  ) {
+    const salle = await this.salleRepository.findOneBy({
+      id,
+      user_id: userId,
+    });
+
+    if (!salle) {
+      throw new NotFoundException('Salle introuvable.');
+    }
+
+    Object.assign(salle, nouvellesDonnees);
+
+    // Empêcher toute modification du propriétaire
+    salle.user_id = userId;
+
+    return this.salleRepository.save(salle);
   }
 
-  // Supprimer une salle
-  async supprimerSalle(id: number) {
+  // Supprimer uniquement une salle appartenant à l'utilisateur connecté
+  async supprimerSalle(id: number, userId: number) {
     try {
-      const resultat = await this.salleRepository.delete(id);
+      const resultat = await this.salleRepository.delete({
+        id,
+        user_id: userId,
+      });
 
       if (resultat.affected === 0) {
-        throw new ConflictException('Salle introuvable.');
+        throw new NotFoundException('Salle introuvable.');
       }
 
       return {
         message: 'Salle supprimée avec succès !',
       };
-
     } catch (error: any) {
       if (error?.driverError?.code === '23503') {
         throw new ConflictException(
