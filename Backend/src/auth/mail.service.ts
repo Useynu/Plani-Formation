@@ -1,27 +1,18 @@
-// Importation des outils NestJS
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-
-// Importation de Nodemailer
 import * as nodemailer from 'nodemailer';
 
-// Déclaration du service
 @Injectable()
 export class MailService {
-
-  // Déclaration du transporteur
   private transporter: nodemailer.Transporter;
 
-  // Constructeur et injection de ConfigService
   constructor(private configService: ConfigService) {
+    const port = Number(this.configService.get<string>('MAIL_PORT'));
 
-    // Configuration de la connexion Gmail
     this.transporter = nodemailer.createTransport({
       host: this.configService.get<string>('MAIL_HOST'),
-      port: Number(this.configService.get<string>('MAIL_PORT')),
-      secure: false,
-
-      // Informations d'authentification
+      port,
+      secure: port === 465,
       auth: {
         user: this.configService.get<string>('MAIL_USER'),
         pass: this.configService.get<string>('MAIL_PASS'),
@@ -29,32 +20,110 @@ export class MailService {
     });
   }
 
-  // Méthode d'envoi de l'email
-  async sendPasswordResetEmail(email: string, token: string) {
+  // ENVOI DU LIEN POUR FINALISER L'INSCRIPTION
+  async sendVerificationEmail(email: string, token: string) {
+    const frontendUrl = this.configService
+      .get<string>('FRONTEND_URL')
+      ?.replace(/\/$/, '');
 
-    // Création du lien de réinitialisation
-    const lien = `${this.configService.get<string>('FRONTEND_URL')}/reset-password?token=${token}`;
+    if (!frontendUrl) {
+      throw new Error('FRONTEND_URL est absent de la configuration.');
+    }
 
-    // Envoi de l'email
+    const lien = `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}`;
+
     await this.transporter.sendMail({
-
-      // Expéditeur
       from: `"Plani-Formation" <${this.configService.get<string>('MAIL_USER')}>`,
-
-      // Destinataire
       to: email,
+      subject: 'Confirmez votre adresse e-mail - Plani-Formation',
 
-      // Sujet
+      text: `
+Bienvenue sur Plani-Formation !
+
+Vous avez demandé à créer un compte.
+
+Pour confirmer votre adresse e-mail et finaliser votre inscription,
+cliquez sur le lien suivant :
+
+${lien}
+
+Ce lien expire dans 24 heures.
+
+Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.
+Aucun compte actif ne sera créé sans confirmation.
+      `,
+
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:25px;border:1px solid #ddd;border-radius:10px;">
+
+          <h2 style="color:#0069B5;">Bienvenue sur Plani-Formation !</h2>
+
+          <p>Vous avez demandé à créer un compte sur notre plateforme.</p>
+
+          <p>
+            Pour confirmer que cette adresse e-mail vous appartient
+            et finaliser votre inscription, cliquez sur le bouton ci-dessous :
+          </p>
+
+          <div style="text-align:center;margin:30px 0;">
+            <a href="${lien}"
+              style="background-color:#0069B5;color:white;padding:14px 25px;text-decoration:none;border-radius:6px;display:inline-block;">
+              Confirmer mon adresse e-mail
+            </a>
+          </div>
+
+          <p>Ce lien expire dans <strong>24 heures</strong>.</p>
+
+          <p>
+            <strong>Important :</strong> votre inscription ne sera finalisée
+            qu'après la confirmation de votre adresse e-mail.
+          </p>
+
+          <p>Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>
+
+          <hr style="border:0;border-top:1px solid #ddd;margin:25px 0;">
+
+          <p style="color:#777;font-size:12px;">
+            L'équipe Plani-Formation
+          </p>
+        </div>
+      `,
+    });
+  }
+
+  // ENVOI DU LIEN DE RÉINITIALISATION DU MOT DE PASSE
+  async sendPasswordResetEmail(email: string, token: string) {
+    const frontendUrl = this.configService
+      .get<string>('FRONTEND_URL')
+      ?.replace(/\/$/, '');
+
+    if (!frontendUrl) {
+      throw new Error('FRONTEND_URL est absent de la configuration.');
+    }
+
+    const lien = `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
+    console.log("LIEN DE VÉRIFICATION :", lien);
+
+    await this.transporter.sendMail({
+      from: `"Plani-Formation" <${this.configService.get<string>('MAIL_USER')}>`,
+      to: email,
       subject: 'Réinitialisation de votre mot de passe',
 
-      // Contenu HTML
       html: `
-        <h2>Mot de passe oublié ?</h2>
-        <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
-        <p>Cliquez sur le lien ci-dessous :</p>
-        <a href="${lien}">Réinitialiser mon mot de passe</a>
-        <p>Ce lien expire dans 15 minutes.</p>
-        <p>Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.</p>
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:25px;">
+          <h2>Mot de passe oublié ?</h2>
+
+          <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
+
+          <a href="${lien}"
+            style="background-color:#0069B5;color:white;padding:12px 20px;text-decoration:none;border-radius:5px;">
+            Réinitialiser mon mot de passe
+          </a>
+
+          <p>Ce lien expire dans 15 minutes.</p>
+
+          <p>Si vous n'avez pas demandé cette réinitialisation, ignorez cet e-mail.</p>
+        </div>
       `,
     });
   }

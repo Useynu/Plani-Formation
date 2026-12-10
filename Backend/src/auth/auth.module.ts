@@ -9,10 +9,11 @@ import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import { MailService } from './mail.service.js';
+import { PendingRegistration } from './entities/pending-registration.entity.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User]),
+    TypeOrmModule.forFeature([User, PendingRegistration]),
 
     PassportModule,
 

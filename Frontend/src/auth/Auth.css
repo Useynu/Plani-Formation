@@ -1,4 +1,4 @@
-/* Conteneur principal */
+/* CONTENEUR PRINCIPAL */
 .auth-container {
   min-height: 100vh;
   display: flex;
@@ -7,13 +7,15 @@
   padding: 20px;
   background: linear-gradient(135deg, #eff6ff, #dbeafe);
   font-family: Arial, sans-serif;
+  box-sizing: border-box;
 }
 
-/* Formulaire */
+/* CARTE D'AUTHENTIFICATION */
+.auth-card,
 .auth-form {
   width: 100%;
-  max-width: 400px;
-  padding: 40px 35px;
+  max-width: 430px;
+  padding: 35px;
   background: #ffffff;
   border-radius: 16px;
   border-top: 5px solid #2563eb;
@@ -21,34 +23,60 @@
   box-sizing: border-box;
 }
 
-/* Titre */
+/* TITRES */
+.auth-card h1,
+.auth-card h2,
 .auth-form h1 {
   text-align: center;
   color: #1e3a8a;
   margin-bottom: 10px;
-  font-size: 28px;
+  font-size: 26px;
 }
 
-/* Description */
+/* DESCRIPTION */
+.auth-card > p,
 .auth-form p {
   text-align: center;
   color: #64748b;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
+  line-height: 1.5;
 }
 
-/* Labels */
+/* FORMULAIRE VERTICAL */
+.auth-card form,
+.auth-form form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  gap: 15px;
+}
+
+/* GROUPES DE CHAMPS */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 5px;
+}
+
+/* LABELS */
+.form-group label,
 .auth-form label {
   display: block;
   margin-bottom: 8px;
   color: #1e293b;
   font-weight: bold;
+  font-size: 14px;
 }
 
-/* Champs de saisie */
+/* CHAMPS DE SAISIE */
+.form-group input,
+.auth-card input,
 .auth-form input {
+  display: block;
   width: 100%;
   padding: 13px;
-  margin-bottom: 20px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   box-sizing: border-box;
@@ -56,50 +84,78 @@
   transition: 0.3s;
 }
 
+.form-group input:focus,
+.auth-card input:focus,
 .auth-form input:focus {
   outline: none;
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-/* Boutons */
+/* BOUTONS */
+.auth-button,
 .auth-form button {
+  display: block;
   width: 100%;
   padding: 13px;
-  background: #2563eb;
+  background: #0069B5;
   color: #ffffff;
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
   transition: 0.3s;
 }
 
+.auth-button:hover,
 .auth-form button:hover {
-  background: #1d4ed8;
-  transform: translateY(-2px);
+  background: #005493;
 }
 
-/* Bouton inscription */
-.auth-form .btn-inscription {
-  margin-top: 12px;
-  background: #ffffff;
-  color: #2563eb;
-  border: 1px solid #2563eb;
+.auth-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
-.auth-form .btn-inscription:hover {
-  background: #eff6ff;
+/* LIEN DE CONNEXION */
+.auth-link {
+  display: block;
+  margin: 10px auto 0;
+  padding: 10px 20px;
+  background: transparent;
+  color: #0069B5;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
 }
 
-/* Adaptation aux téléphones */
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+/* MESSAGES D'ERREUR */
+.auth-error {
+  padding: 12px;
+  margin-bottom: 15px;
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* ADAPTATION AUX TÉLÉPHONES */
 @media (max-width: 480px) {
+  .auth-card,
   .auth-form {
-    padding: 30px 22px;
+    padding: 25px 20px;
   }
 
+  .auth-card h1,
+  .auth-card h2,
   .auth-form h1 {
-    font-size: 24px;
+    font-size: 23px;
   }
 }
