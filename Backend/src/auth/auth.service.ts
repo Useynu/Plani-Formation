@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
   BadRequestException,
   InternalServerErrorException,
+  Logger,
 } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
@@ -29,6 +30,8 @@ import { MailService } from './mail.service.js';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
@@ -52,8 +55,11 @@ export class AuthService {
     const apiKey = process.env.GOOGLE_CLOUD_API_KEY;
     const siteKey = process.env.RECAPTCHA_SITE_KEY;
 
-    // Vérifier la configuration
     if (!projectId || !apiKey || !siteKey) {
+      this.logger.error(
+        'Configuration Google reCAPTCHA incomplète.',
+      );
+
       throw new InternalServerErrorException(
         'La configuration CAPTCHA du serveur est incomplète.',
       );
@@ -69,38 +75,56 @@ export class AuthService {
       `https://recaptchaenterprise.googleapis.com/v1/projects/${projectId}/assessments?key=${encodeURIComponent(apiKey)}`;
 
     try {
+      this.logger.log('Vérification du CAPTCHA auprès de Google.');
+
       const response = await fetch(url, {
         method: 'POST',
-
         headers: {
           'Content-Type': 'application/json',
         },
-
         body: JSON.stringify({
           event: {
-            token: token,
-            siteKey: siteKey,
+            token,
+            siteKey,
           },
         }),
       });
 
       if (!response.ok) {
-        throw new Error('Erreur de communication avec Google.');
+        const googleError = await response.text();
+
+        this.logger.error(
+          `Erreur Google reCAPTCHA : HTTP ${response.status} - ${googleError}`,
+        );
+
+        throw new BadRequestException(
+          'Impossible de vérifier le CAPTCHA. Veuillez réessayer.',
+        );
       }
 
       const result = await response.json();
 
-      // Vérifier la validité du CAPTCHA
       if (result.tokenProperties?.valid !== true) {
+        this.logger.warn(
+          `CAPTCHA invalide : ${result.tokenProperties?.invalidReason || 'raison inconnue'}`,
+        );
+
         throw new BadRequestException(
           'Vérification CAPTCHA invalide ou expirée. Veuillez réessayer.',
         );
       }
 
+      this.logger.log('CAPTCHA validé avec succès.');
+
     } catch (error) {
       if (error instanceof BadRequestException) {
         throw error;
       }
+
+      this.logger.error(
+        'Erreur pendant la communication avec Google.',
+        error instanceof Error ? error.stack : String(error),
+      );
 
       throw new BadRequestException(
         'Impossible de vérifier le CAPTCHA. Veuillez réessayer.',
@@ -113,82 +137,101 @@ export class AuthService {
   // ==========================================
 
   async register(registerDto: RegisterDto) {
+    this.logger.log('Début de l’inscription.');
 
-    // Vérifier le CAPTCHA AVANT toute inscription
-    await this.verifyRecaptcha(registerDto.recaptchaToken);
+    try {
+      // Vérifier le CAPTCHA
+      this.logger.log('Étape 1 : vérification CAPTCHA.');
 
-    const { nom, prenom, email, password } = registerDto;
+      await this.verifyRecaptcha(registerDto.recaptchaToken);
 
-    // Vérifier si le compte existe déjà
-    const utilisateurExiste = await this.userRepository.findOne({
-      where: { email },
-    });
+      const { nom, prenom, email, password } = registerDto;
 
-    if (utilisateurExiste) {
-      throw new ConflictException(
-        'Cette adresse email est déjà utilisée.',
-      );
-    }
+      // Vérifier si le compte existe
+      this.logger.log('Étape 2 : vérification du compte.');
 
-    // Vérifier une inscription en attente
-    let inscriptionEnAttente =
-      await this.pendingRegistrationRepository.findOne({
+      const utilisateurExiste = await this.userRepository.findOne({
         where: { email },
       });
 
-    // Crypter le mot de passe
-    const motDePasseHash = await bcrypt.hash(password, 10);
+      if (utilisateurExiste) {
+        throw new ConflictException(
+          'Cette adresse email est déjà utilisée.',
+        );
+      }
 
-    // Générer un token sécurisé
-    const token = randomBytes(32).toString('hex');
+      // Rechercher une inscription en attente
+      this.logger.log('Étape 3 : recherche de l’inscription en attente.');
 
-    // Hasher le token
-    const tokenHash = createHash('sha256')
-      .update(token)
-      .digest('hex');
-
-    // Date d'expiration : 24 heures
-    const expiration = new Date(
-      Date.now() + 24 * 60 * 60 * 1000,
-    );
-
-    if (inscriptionEnAttente) {
-      // Mettre à jour l'inscription existante
-      inscriptionEnAttente.nom = nom;
-      inscriptionEnAttente.prenom = prenom;
-      inscriptionEnAttente.password = motDePasseHash;
-      inscriptionEnAttente.emailVerificationToken = tokenHash;
-      inscriptionEnAttente.emailVerificationExpires = expiration;
-
-    } else {
-      // Créer une nouvelle inscription temporaire
-      inscriptionEnAttente =
-        this.pendingRegistrationRepository.create({
-          nom,
-          prenom,
-          email,
-          password: motDePasseHash,
-          emailVerificationToken: tokenHash,
-          emailVerificationExpires: expiration,
+      let inscriptionEnAttente =
+        await this.pendingRegistrationRepository.findOne({
+          where: { email },
         });
+
+      // Crypter le mot de passe
+      const motDePasseHash = await bcrypt.hash(password, 10);
+
+      // Générer un token sécurisé
+      const token = randomBytes(32).toString('hex');
+
+      // Hasher le token
+      const tokenHash = createHash('sha256')
+        .update(token)
+        .digest('hex');
+
+      // Expiration après 24 heures
+      const expiration = new Date(
+        Date.now() + 24 * 60 * 60 * 1000,
+      );
+
+      if (inscriptionEnAttente) {
+        inscriptionEnAttente.nom = nom;
+        inscriptionEnAttente.prenom = prenom;
+        inscriptionEnAttente.password = motDePasseHash;
+        inscriptionEnAttente.emailVerificationToken = tokenHash;
+        inscriptionEnAttente.emailVerificationExpires = expiration;
+      } else {
+        inscriptionEnAttente =
+          this.pendingRegistrationRepository.create({
+            nom,
+            prenom,
+            email,
+            password: motDePasseHash,
+            emailVerificationToken: tokenHash,
+            emailVerificationExpires: expiration,
+          });
+      }
+
+      // Enregistrer dans PostgreSQL
+      this.logger.log('Étape 4 : enregistrement dans PostgreSQL.');
+
+      await this.pendingRegistrationRepository.save(
+        inscriptionEnAttente,
+      );
+
+      this.logger.log('Inscription temporaire enregistrée.');
+
+      // Envoyer l'e-mail
+      this.logger.log('Étape 5 : envoi de l’e-mail de vérification.');
+
+      await this.mailService.sendVerificationEmail(email, token);
+
+      this.logger.log('E-mail de vérification envoyé.');
+
+      return {
+        success: true,
+        message:
+          'Inscription enregistrée ! Consultez votre boîte mail pour confirmer votre adresse.',
+      };
+
+    } catch (error) {
+      this.logger.error(
+        'ÉCHEC DE L’INSCRIPTION.',
+        error instanceof Error ? error.stack : String(error),
+      );
+
+      throw error;
     }
-
-    // Enregistrer dans pending_registrations
-    await this.pendingRegistrationRepository.save(
-      inscriptionEnAttente,
-    );
-
-    // Envoyer le lien de confirmation
-    await this.mailService.sendVerificationEmail(
-      email,
-      token,
-    );
-
-    return {
-      success: true,
-      message:
-        'Inscription enregistrée ! Consultez votre boîte mail pour confirmer votre adresse.',
-    };
   }
 
   // ==========================================
@@ -219,7 +262,6 @@ export class AuthService {
       );
     }
 
-    // Vérifier le mot de passe
     const motDePasseValide = await bcrypt.compare(
       password,
       utilisateur.password,
@@ -231,14 +273,12 @@ export class AuthService {
       );
     }
 
-    // Vérifier l'adresse email
     if (!utilisateur.isEmailVerified) {
       throw new UnauthorizedException(
         'Veuillez vérifier votre adresse email avant de vous connecter.',
       );
     }
 
-    // Préparer le JWT
     const payload = {
       sub: utilisateur.id,
       email: utilisateur.email,
@@ -246,7 +286,6 @@ export class AuthService {
       prenom: utilisateur.prenom,
     };
 
-    // Générer le token
     const token = await this.jwtService.signAsync(payload);
 
     return {
@@ -265,12 +304,10 @@ export class AuthService {
       );
     }
 
-    // Hasher le token reçu
     const tokenHash = createHash('sha256')
       .update(token)
       .digest('hex');
 
-    // Rechercher l'inscription temporaire
     const inscription =
       await this.pendingRegistrationRepository.findOne({
         where: {
@@ -284,36 +321,25 @@ export class AuthService {
       );
     }
 
-    // Vérifier l'expiration
-    if (
-      inscription.emailVerificationExpires < new Date()
-    ) {
-      await this.pendingRegistrationRepository.remove(
-        inscription,
-      );
+    if (inscription.emailVerificationExpires < new Date()) {
+      await this.pendingRegistrationRepository.remove(inscription);
 
       throw new UnauthorizedException(
         'Le lien de vérification a expiré. Veuillez recommencer votre inscription.',
       );
     }
 
-    // Vérifier si l'adresse existe déjà
     const utilisateurExiste = await this.userRepository.findOne({
       where: { email: inscription.email },
     });
 
     if (utilisateurExiste) {
-      await this.pendingRegistrationRepository.remove(
-        inscription,
-      );
+      await this.pendingRegistrationRepository.remove(inscription);
 
       throw new ConflictException(
         'Cette adresse email possède déjà un compte.',
       );
     }
-
-    // Création définitive et suppression temporaire
-    // dans une transaction pour éviter une création partielle.
 
     await this.dataSource.transaction(async (manager) => {
       const userRepository = manager.getRepository(User);
@@ -347,9 +373,7 @@ export class AuthService {
   // MOT DE PASSE OUBLIÉ
   // ==========================================
 
-  async forgotPassword(
-    forgotPasswordDto: ForgotPasswordDto,
-  ) {
+  async forgotPassword(forgotPasswordDto: ForgotPasswordDto) {
     const { email } = forgotPasswordDto;
 
     const utilisateur = await this.userRepository.findOne({
@@ -363,15 +387,12 @@ export class AuthService {
       return { message };
     }
 
-    // Générer un token
     const token = randomBytes(32).toString('hex');
 
-    // Hasher le token
     const tokenHash = createHash('sha256')
       .update(token)
       .digest('hex');
 
-    // Expiration après 15 minutes
     utilisateur.resetPasswordToken = tokenHash;
 
     utilisateur.resetPasswordExpires = new Date(
@@ -380,11 +401,7 @@ export class AuthService {
 
     await this.userRepository.save(utilisateur);
 
-    // Envoyer l'email
-    await this.mailService.sendPasswordResetEmail(
-      email,
-      token,
-    );
+    await this.mailService.sendPasswordResetEmail(email, token);
 
     return { message };
   }
@@ -393,9 +410,7 @@ export class AuthService {
   // RÉINITIALISER LE MOT DE PASSE
   // ==========================================
 
-  async resetPassword(
-    resetPasswordDto: ResetPasswordDto,
-  ) {
+  async resetPassword(resetPasswordDto: ResetPasswordDto) {
     const { token, newPassword } = resetPasswordDto;
 
     if (!token) {
@@ -404,12 +419,10 @@ export class AuthService {
       );
     }
 
-    // Hasher le token
     const tokenHash = createHash('sha256')
       .update(token)
       .digest('hex');
 
-    // Rechercher l'utilisateur
     const utilisateur = await this.userRepository.findOne({
       where: {
         resetPasswordToken: tokenHash,
@@ -422,7 +435,6 @@ export class AuthService {
       );
     }
 
-    // Vérifier l'expiration
     if (
       !utilisateur.resetPasswordExpires ||
       utilisateur.resetPasswordExpires < new Date()
@@ -432,13 +444,8 @@ export class AuthService {
       );
     }
 
-    // Crypter le nouveau mot de passe
-    utilisateur.password = await bcrypt.hash(
-      newPassword,
-      10,
-    );
+    utilisateur.password = await bcrypt.hash(newPassword, 10);
 
-    // Invalider le token
     utilisateur.resetPasswordToken = null;
     utilisateur.resetPasswordExpires = null;
 
@@ -470,21 +477,18 @@ export class AuthService {
       );
     }
 
-    // Vérifier si l'email est modifié
     if (email !== utilisateur.email) {
       throw new BadRequestException(
         'La modification de l’adresse email nécessite une procédure de vérification.',
       );
     }
 
-    // Modifier les informations personnelles
     utilisateur.nom = nom;
     utilisateur.prenom = prenom;
 
     const utilisateurModifie =
       await this.userRepository.save(utilisateur);
 
-    // Ne pas retourner les informations sensibles
     const {
       password,
       resetPasswordToken,
@@ -516,7 +520,6 @@ export class AuthService {
       );
     }
 
-    // Vérifier l'ancien mot de passe
     const ancienMotDePasseValide = await bcrypt.compare(
       currentPassword,
       utilisateur.password,
@@ -528,11 +531,7 @@ export class AuthService {
       );
     }
 
-    // Crypter le nouveau mot de passe
-    utilisateur.password = await bcrypt.hash(
-      newPassword,
-      10,
-    );
+    utilisateur.password = await bcrypt.hash(newPassword, 10);
 
     await this.userRepository.save(utilisateur);
 
