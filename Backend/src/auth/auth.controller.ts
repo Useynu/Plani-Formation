@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, UseGuards, Request, Patch } from '@nestjs/common';
+import { Controller, Post, Body, Get, UseGuards, Request, Patch, Query } from '@nestjs/common';
 
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -18,7 +18,11 @@ export class AuthController {
   register(@Body() registerDto: RegisterDto) {
     return this.authService.register(registerDto);
   }
-
+ // Vérifier l'adresse email
+@Get('verify-email')
+verifyEmail(@Query('token') token: string) {
+  return this.authService.verifyEmail(token);
+}
   // Connexion
   @Post('login')
   login(@Body() loginDto: LoginDto) {
