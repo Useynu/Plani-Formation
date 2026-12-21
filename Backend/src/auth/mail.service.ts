@@ -1,19 +1,67 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Resend } from 'resend';
+import { google } from 'googleapis';
 
 @Injectable()
 export class MailService {
-  private resend: Resend;
+  private oauth2Client;
 
   constructor(private configService: ConfigService) {
-    const apiKey = this.configService.get<string>('RESEND_API_KEY');
+    const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
+    const clientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET');
+    const refreshToken = this.configService.get<string>('GOOGLE_REFRESH_TOKEN');
 
-    if (!apiKey) {
-      throw new Error('RESEND_API_KEY est absent de la configuration.');
+    if (!clientId || !clientSecret || !refreshToken) {
+      throw new Error('Configuration Gmail OAuth incomplète.');
     }
 
-    this.resend = new Resend(apiKey);
+    this.oauth2Client = new google.auth.OAuth2(
+      clientId,
+      clientSecret,
+      'https://developers.google.com/oauthplayground',
+    );
+
+    this.oauth2Client.setCredentials({
+      refresh_token: refreshToken,
+    });
+  }
+
+  private async sendEmail(to: string, subject: string, html: string, text?: string) {
+    const gmail = google.gmail({
+      version: 'v1',
+      auth: this.oauth2Client,
+    });
+
+    const from = this.configService.get<string>('MAIL_FROM_EMAIL');
+
+    if (!from) {
+      throw new Error('MAIL_FROM_EMAIL est absent de la configuration.');
+    }
+
+    const message = [
+      `From: Plani-Formation <${from}>`,
+      `To: ${to}`,
+      `Subject: ${subject}`,
+      'MIME-Version: 1.0',
+      'Content-Type: text/html; charset=UTF-8',
+      '',
+      html,
+    ].join('\r\n');
+
+    const encodedMessage = Buffer.from(message)
+      .toString('base64url');
+
+    try {
+      await gmail.users.messages.send({
+        userId: 'me',
+        requestBody: {
+          raw: encodedMessage,
+        },
+      });
+    } catch (error) {
+      console.error('Erreur Gmail API :', error);
+      throw new Error("L'envoi de l'e-mail a échoué.");
+    }
   }
 
   // ENVOI DU LIEN POUR FINALISER L'INSCRIPTION
@@ -28,68 +76,29 @@ export class MailService {
 
     const lien = `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}`;
 
-    const { error } = await this.resend.emails.send({
-      from: this.configService.get<string>('MAIL_FROM')!,
-      to: email,
-      subject: 'Confirmez votre adresse e-mail - Plani-Formation',
-
-      text: `
-Bienvenue sur Plani-Formation !
-
-Vous avez demandé à créer un compte.
-
-Pour confirmer votre adresse e-mail et finaliser votre inscription,
-cliquez sur le lien suivant :
-
-${lien}
-
-Ce lien expire dans 24 heures.
-
-Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.
-Aucun compte actif ne sera créé sans confirmation.
-      `,
-
-      html: `
-        <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:25px;border:1px solid #ddd;border-radius:10px;">
-
-          <h2 style="color:#0069B5;">Bienvenue sur Plani-Formation !</h2>
-
-          <p>Vous avez demandé à créer un compte sur notre plateforme.</p>
-
-          <p>
-            Pour confirmer que cette adresse e-mail vous appartient
-            et finaliser votre inscription, cliquez sur le bouton ci-dessous :
-          </p>
-
-          <div style="text-align:center;margin:30px 0;">
-            <a href="${lien}"
-              style="background-color:#0069B5;color:white;padding:14px 25px;text-decoration:none;border-radius:6px;display:inline-block;">
-              Confirmer mon adresse e-mail
-            </a>
-          </div>
-
-          <p>Ce lien expire dans <strong>24 heures</strong>.</p>
-
-          <p>
-            <strong>Important :</strong> votre inscription ne sera finalisée
-            qu'après la confirmation de votre adresse e-mail.
-          </p>
-
-          <p>Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>
-
-          <hr style="border:0;border-top:1px solid #ddd;margin:25px 0;">
-
-          <p style="color:#777;font-size:12px;">
-            L'équipe Plani-Formation
-          </p>
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:25px;border:1px solid #ddd;border-radius:10px;">
+        <h2 style="color:#0069B5;">Bienvenue sur Plani-Formation !</h2>
+        <p>Vous avez demandé à créer un compte sur notre plateforme.</p>
+        <p>Pour confirmer votre adresse e-mail et finaliser votre inscription, cliquez sur le bouton ci-dessous :</p>
+        <div style="text-align:center;margin:30px 0;">
+          <a href="${lien}" style="background-color:#0069B5;color:white;padding:14px 25px;text-decoration:none;border-radius:6px;display:inline-block;">
+            Confirmer mon adresse e-mail
+          </a>
         </div>
-      `,
-    });
+        <p>Ce lien expire dans <strong>24 heures</strong>.</p>
+        <p><strong>Important :</strong> votre inscription ne sera finalisée qu'après la confirmation de votre adresse e-mail.</p>
+        <p>Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>
+        <hr style="border:0;border-top:1px solid #ddd;margin:25px 0;">
+        <p style="color:#777;font-size:12px;">L'équipe Plani-Formation</p>
+      </div>
+    `;
 
-    if (error) {
-      console.error('Erreur Resend envoi vérification :', error);
-      throw new Error("L'envoi de l'e-mail de vérification a échoué.");
-    }
+    await this.sendEmail(
+      email,
+      'Confirmez votre adresse e-mail - Plani-Formation',
+      html,
+    );
   }
 
   // ENVOI DU LIEN DE RÉINITIALISATION DU MOT DE PASSE
@@ -104,32 +113,22 @@ Aucun compte actif ne sera créé sans confirmation.
 
     const lien = `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
 
-    const { error } = await this.resend.emails.send({
-      from: this.configService.get<string>('MAIL_FROM')!,
-      to: email,
-      subject: 'Réinitialisation de votre mot de passe',
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:25px;">
+        <h2>Mot de passe oublié ?</h2>
+        <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
+        <a href="${lien}" style="background-color:#0069B5;color:white;padding:12px 20px;text-decoration:none;border-radius:5px;">
+          Réinitialiser mon mot de passe
+        </a>
+        <p>Ce lien expire dans 15 minutes.</p>
+        <p>Si vous n'avez pas demandé cette réinitialisation, ignorez cet e-mail.</p>
+      </div>
+    `;
 
-      html: `
-        <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:25px;">
-          <h2>Mot de passe oublié ?</h2>
-
-          <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
-
-          <a href="${lien}"
-            style="background-color:#0069B5;color:white;padding:12px 20px;text-decoration:none;border-radius:5px;">
-            Réinitialiser mon mot de passe
-          </a>
-
-          <p>Ce lien expire dans 15 minutes.</p>
-
-          <p>Si vous n'avez pas demandé cette réinitialisation, ignorez cet e-mail.</p>
-        </div>
-      `,
-    });
-
-    if (error) {
-      console.error('Erreur Resend envoi réinitialisation :', error);
-      throw new Error("L'envoi de l'e-mail de réinitialisation a échoué.");
-    }
+    await this.sendEmail(
+      email,
+      'Réinitialisation de votre mot de passe',
+      html,
+    );
   }
 }
