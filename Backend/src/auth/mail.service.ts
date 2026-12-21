@@ -1,23 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 
 @Injectable()
 export class MailService {
-  private transporter: nodemailer.Transporter;
+  private resend: Resend;
 
   constructor(private configService: ConfigService) {
-    const port = Number(this.configService.get<string>('MAIL_PORT'));
+    const apiKey = this.configService.get<string>('RESEND_API_KEY');
 
-    this.transporter = nodemailer.createTransport({
-      host: this.configService.get<string>('MAIL_HOST'),
-      port,
-      secure: port === 465,
-      auth: {
-        user: this.configService.get<string>('MAIL_USER'),
-        pass: this.configService.get<string>('MAIL_PASS'),
-      },
-    });
+    if (!apiKey) {
+      throw new Error('RESEND_API_KEY est absent de la configuration.');
+    }
+
+    this.resend = new Resend(apiKey);
   }
 
   // ENVOI DU LIEN POUR FINALISER L'INSCRIPTION
@@ -32,8 +28,8 @@ export class MailService {
 
     const lien = `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}`;
 
-    await this.transporter.sendMail({
-      from: `"Plani-Formation" <${this.configService.get<string>('MAIL_USER')}>`,
+    const { error } = await this.resend.emails.send({
+      from: this.configService.get<string>('MAIL_FROM')!,
       to: email,
       subject: 'Confirmez votre adresse e-mail - Plani-Formation',
 
@@ -89,6 +85,11 @@ Aucun compte actif ne sera créé sans confirmation.
         </div>
       `,
     });
+
+    if (error) {
+      console.error('Erreur Resend envoi vérification :', error);
+      throw new Error("L'envoi de l'e-mail de vérification a échoué.");
+    }
   }
 
   // ENVOI DU LIEN DE RÉINITIALISATION DU MOT DE PASSE
@@ -102,10 +103,9 @@ Aucun compte actif ne sera créé sans confirmation.
     }
 
     const lien = `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
-    console.log("LIEN DE VÉRIFICATION :", lien);
 
-    await this.transporter.sendMail({
-      from: `"Plani-Formation" <${this.configService.get<string>('MAIL_USER')}>`,
+    const { error } = await this.resend.emails.send({
+      from: this.configService.get<string>('MAIL_FROM')!,
       to: email,
       subject: 'Réinitialisation de votre mot de passe',
 
@@ -126,5 +126,10 @@ Aucun compte actif ne sera créé sans confirmation.
         </div>
       `,
     });
+
+    if (error) {
+      console.error('Erreur Resend envoi réinitialisation :', error);
+      throw new Error("L'envoi de l'e-mail de réinitialisation a échoué.");
+    }
   }
 }
